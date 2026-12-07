@@ -1,0 +1,13 @@
+{
+  "attempts": 0,
+  "error": null,
+  "note": "ASRLab inbox not configured",
+  "package": "S-2026-11-21-0003__R-20261121-0032.result.tar",
+  "package_sha256": "90aebae315675cbf04612de4f7d5874850f48e0b8dd82becbeaa47ca93f5ebfb",
+  "run_id": "R-20261121-0032",
+  "schema_version": "1.0",
+  "status": "pending",
+  "submission_id": "S-2026-11-21-0003",
+  "target": null,
+  "updated_at": "2026-11-21T10:05:02+03:00"
+}

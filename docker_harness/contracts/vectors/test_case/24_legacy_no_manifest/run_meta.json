@@ -1,0 +1,27 @@
+{
+  "evidence": [
+    "runs/R-20261121-0055/robot.mcap",
+    "runs/R-20261121-0055/metrics.json"
+  ],
+  "evidence_complete": true,
+  "evidence_problems": [],
+  "exit_code": 0,
+  "finished_at": "2026-11-21T10:05:00+03:00",
+  "harness_image_digest": "sha256:5f7f17fdf27159f5a1b9652b563db038a7f05ab42a0195e774b157d3578f0bbf",
+  "junit": {
+    "test_legacy_pick_place": "passed"
+  },
+  "reset_status": "homed",
+  "run_id": "R-20261121-0055",
+  "schema_version": "1.0",
+  "seeds": {
+    "gazebo": 7,
+    "ompl": 42
+  },
+  "sut": null,
+  "test_case_id": null,
+  "timed_out": false,
+  "twin_config": null,
+  "twin_crashed": false,
+  "verification_level": "twin"
+}

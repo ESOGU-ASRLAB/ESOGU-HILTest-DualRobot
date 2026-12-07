@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/twin_fidelity.schema.json",
+  "title": "twin_fidelity.json (IFARLAB; real cell phase, not used yet)",
+  "description": "Same reference motion set run on the real UR10e and in the twin; per-metric deviation and limits. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "twin_config_sha256",
+    "reference_set_version",
+    "date",
+    "deviations",
+    "within_limits"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "twin_config_version": {
+      "type": "string",
+      "pattern": "^TWIN-(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-mut\\.[0-9]{4})?$",
+      "description": "TWIN-x.y.z; a mutant SUT version's own record is TWIN-<x.y.z>-mut.NNNN"
+    },
+    "twin_config_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reference_set_version": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string",
+      "minLength": 10,
+      "description": "ISO-8601 with offset"
+    },
+    "twin_run_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+      }
+    },
+    "physical_run_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+      }
+    },
+    "deviations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "twin",
+          "physical",
+          "deviation",
+          "limit",
+          "within"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+          },
+          "twin": {
+            "type": "number"
+          },
+          "physical": {
+            "type": "number"
+          },
+          "deviation": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "within": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "within_limits": {
+      "type": "boolean"
+    }
+  }
+}

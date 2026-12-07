@@ -1,0 +1,37 @@
+{
+  "code_quality": {
+    "lint": "pass",
+    "validator": "pass",
+    "verdict": "pass"
+  },
+  "code_sha256": "503d8fdcd22198b8a76db16c74a199ec716402e3f521397e4af0005dfba87b1e",
+  "contract_sha256": "580d1637d385c8602fd3ff1f4f12e913030b156eb0f0c146cdaf311db98001d9",
+  "generation": {
+    "generated_at": "2026-11-21T09:00:00+03:00",
+    "model": "example-model",
+    "model_version": null,
+    "prompt_sha256": "8413fa3fad2aaa4126e0a51c0fb0643e159b9bf3a49c826ffb37692b5da8a6bc",
+    "provider": "example-provider",
+    "temperature": 0.2
+  },
+  "requirements_set_version": "QCR-2026-11-19",
+  "schema_version": "1.0",
+  "submission_id": "S-2026-11-21-0004",
+  "sut": {
+    "source_sha256": "031d8fe88d48da95e37b01b709fbaf44b5328810c7525907518f2ec7863bfd3d",
+    "sut_id": "IFARLAB-QC",
+    "version": "1.0.0"
+  },
+  "tests": [
+    {
+      "expected_outcome": "reject",
+      "expected_reason": "joint_limit",
+      "function": "test_motion_010_reject_beyond_limit",
+      "requirements": [
+        "QCR-003"
+      ],
+      "test_case_id": "MOTION_010",
+      "test_case_version": "1.0"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/mutant_request.schema.json",
+  "title": "mutant_request.json (ASRLab -> IFARLAB) -- CANONICAL for the joint test, v1.0",
+  "description": "Canonical for the joint test, schema v1.0 (IFARLAB, 2026-11-25). ASRLab compares its own schema with this one and sends the differences to IFARLAB as proposals; a change makes a new contract package version. One mutant SUT version that STLC Manager generated and selected (decision 25). IFARLAB applies diff.text to the base version's source archive (patch -p1; paths relative to the archive root, e.g. a/sim_ifarlab_moveit_config/config/joint_limits.yaml), registers the result as SUT version <base_version.version>-mut.NNNN (kind mutant; NNNN = the number of mutant_id), builds it into its own install dir and runs ONLY test_case_ids (the latest admitted code of each). The runs never count for a requirement decision, a regression, a ratio or a release candidate. Meaning and example of every field: MUTANT_SEMA.md. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "mutant_id",
+    "base_version",
+    "mutation_type",
+    "diff",
+    "test_case_ids",
+    "selection"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "version of this schema; 1.0",
+      "examples": [
+        "1.0"
+      ]
+    },
+    "mutant_id": {
+      "type": "string",
+      "pattern": "^M-[0-9]{4}-[0-9]{4}$",
+      "description": "ASRLab's id of the mutant, M-YYYY-NNNN; unique, never reused. IFARLAB names the SUT version after its number",
+      "examples": [
+        "M-2026-0007"
+      ]
+    },
+    "base_version": {
+      "type": "object",
+      "required": [
+        "sut_id",
+        "version",
+        "source_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sut_id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "description": "the released SUT version the mutant is made from (sut_id, version, source_sha256 exactly as registered at IFARLAB); never a mutant",
+      "examples": [
+        {
+          "sut_id": "IFARLAB-QC",
+          "version": "1.1.0",
+          "source_sha256": "50df3181…(64 hex)"
+        }
+      ]
+    },
+    "mutation_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "kind of change, snake_case; list agreed with ASRLab (e.g. config_parameter, operator_replacement, constant_change)",
+      "examples": [
+        "config_parameter"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "description": "one line for people; not used by any decision",
+      "examples": [
+        "UR10e joint velocity limits halved"
+      ]
+    },
+    "diff": {
+      "type": "object",
+      "required": [
+        "format",
+        "text",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "unified",
+          "description": "always unified (diff -u / git diff), paths a/<pkg>/... b/<pkg>/...",
+          "examples": [
+            "unified"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the whole diff as text; must apply with patch -p1 to the base source archive, otherwise the request is refused",
+          "examples": [
+            "--- a/pkg/f.yaml\n+++ b/pkg/f.yaml\n..."
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "sha256 of the UTF-8 bytes of text; checked before anything else",
+          "examples": [
+            "3f0c9b2e7d4a1c5b8e6f0a2d4c6b8e0f1a3c5e7b9d1f3a5c7e9b1d3f5a7c9e1b"
+          ]
+        }
+      },
+      "description": "the change itself",
+      "examples": [
+        {
+          "format": "unified",
+          "text": "--- a/…",
+          "sha256": "3f0c9b2e7d4a1c5b8e6f0a2d4c6b8e0f1a3c5e7b9d1f3a5c7e9b1d3f5a7c9e1b"
+        }
+      ]
+    },
+    "test_case_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9]*_[0-9]{3}$"
+      },
+      "description": "the sampled test cases to run on the mutant (each once); a test case IFARLAB has no admitted run of is reported in mutant_result.not_run",
+      "examples": [
+        [
+          "REF_001",
+          "REF_002"
+        ]
+      ]
+    },
+    "selection": {
+      "type": "object",
+      "required": [
+        "method",
+        "seed"
+      ],
+      "additionalProperties": true,
+      "properties": {
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "description": "how ASRLab chose this mutant / these test cases",
+          "examples": [
+            "random sample of config_parameter mutants"
+          ]
+        },
+        "seed": {
+          "type": [
+            "integer",
+            "string"
+          ],
+          "description": "seed of that choice (reproducibility)",
+          "examples": [
+            20261125
+          ]
+        },
+        "population": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "how many candidates the choice was made from",
+          "examples": [
+            40
+          ]
+        }
+      },
+      "description": "selection record (decision 25: the selection and its seed are recorded)",
+      "examples": [
+        {
+          "method": "random sample",
+          "seed": 20261125,
+          "population": 40
+        }
+      ]
+    },
+    "requested_at": {
+      "type": "string",
+      "minLength": 10,
+      "description": "when ASRLab made the request (ISO-8601 with offset)",
+      "examples": [
+        "2026-11-26T10:00:00+03:00"
+      ]
+    },
+    "requested_by": {
+      "type": "string",
+      "description": "who/what made it",
+      "examples": [
+        "STLC Manager"
+      ]
+    }
+  }
+}

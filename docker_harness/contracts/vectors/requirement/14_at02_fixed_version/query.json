@@ -1,0 +1,16 @@
+{
+  "current": {
+    "contract_sha256": "580d1637d385c8602fd3ff1f4f12e913030b156eb0f0c146cdaf311db98001d9",
+    "harness_image_digest": "sha256:5f7f17fdf27159f5a1b9652b563db038a7f05ab42a0195e774b157d3578f0bbf",
+    "rule_set_version": "1.0",
+    "test_case_versions": {
+      "MOTION_004": "1.0",
+      "MOTION_005": "1.0",
+      "MOTION_010": "1.0"
+    },
+    "twin_config_sha256": "746e4a02367b164fae5b04d0d92544712a88c562f6cd08ed9bfd38f6df39e9ed"
+  },
+  "previous_sut_version": "1.1.0",
+  "sut_version": "1.2.0",
+  "verification_level": "twin"
+}

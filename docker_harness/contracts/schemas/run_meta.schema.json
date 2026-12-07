@@ -1,0 +1,194 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/run_meta.schema.json",
+  "title": "run_meta.json (verdict engine input; IFARLAB)",
+  "description": "Run facts the verdict engine needs besides requirements, manifest and metrics: exit code, assertion outcome per function (from junit.xml), evidence and reset state, crash/timeout flags and the environment identity copied from env.json. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "test_case_id",
+    "exit_code",
+    "evidence_complete",
+    "junit",
+    "verification_level"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+    },
+    "test_case_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*_[0-9]{3}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "description": "null = container never started"
+    },
+    "timed_out": {
+      "type": "boolean",
+      "description": "600 s run limit hit"
+    },
+    "twin_crashed": {
+      "type": "boolean",
+      "description": "twin went down during the test window"
+    },
+    "evidence_complete": {
+      "type": "boolean"
+    },
+    "evidence_problems": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "infrastructure_problems": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "why the run could not start (SUT install, twin_config ...)"
+    },
+    "reset_status": {
+      "enum": [
+        "already_home",
+        "homed",
+        "failed",
+        "stack_down",
+        "timeout",
+        null
+      ]
+    },
+    "junit": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "passed",
+          "failed",
+          "error",
+          "skipped"
+        ]
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "finished_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 10
+    },
+    "sut": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "sut_id",
+        "version",
+        "source_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sut_id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "twin_config": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "version",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^TWIN-(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-mut\\.[0-9]{4})?$",
+          "description": "TWIN-x.y.z; a mutant SUT version's own record is TWIN-<x.y.z>-mut.NNNN"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "harness_image_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "seeds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "description": "Planner and simulator seeds actually passed to the run (null = not settable / not set).",
+      "properties": {
+        "ompl": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "gazebo": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "verification_level": {
+      "enum": [
+        "twin",
+        "hil",
+        "physical"
+      ]
+    },
+    "mutant_id": {
+      "type": "string",
+      "pattern": "^M-[0-9]{4}-[0-9]{4}$",
+      "description": "set for a run on a mutant SUT version (decision 25)"
+    }
+  }
+}

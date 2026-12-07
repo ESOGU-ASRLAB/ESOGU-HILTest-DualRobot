@@ -1,0 +1,45 @@
+{
+  "base_version": "1.2.0",
+  "build": {
+    "image": null,
+    "image_digest": null
+  },
+  "commit": null,
+  "fixes": [],
+  "kind": "mutant",
+  "mutant_id": "M-2026-0007",
+  "mutation": {
+    "description": "default acceleration scaling halved",
+    "diff_sha256": "832f954923fa36f18f21e1d97ec6325de353dd917b1a1728840d76650e5dca7e",
+    "request_sha256": "1f58b9145b24d108d7ac38887338b3ea3229833b9c1e418250343f907bfd1047"
+  },
+  "mutation_type": "config_parameter",
+  "packages": [
+    {
+      "language": "Python, C++",
+      "name": "my_robot_cell_control",
+      "role": "sut",
+      "sha256": "3d7b91c2dd3273400f26d21a492fcdfdc3dde228cd5627247dfef745ce717755"
+    },
+    {
+      "language": "config",
+      "name": "sim_ifarlab_moveit_config",
+      "role": "sut",
+      "sha256": "b8d93ea950c47e13c218256688b8247c44d8b77b103891690fb54b0f9c88dc8f"
+    },
+    {
+      "language": "C++",
+      "name": "gz_ros2_control",
+      "role": "pinned_dependency",
+      "sha256": "7919eb1ab043dc4166d9f1e048e48368df4687124566b24d11d75a63ab3042e0"
+    }
+  ],
+  "previous_version": null,
+  "released_at": "2026-11-20T17:00:00+03:00",
+  "requirements_set_version": "QCR-2026-11-19",
+  "schema_version": "1.0",
+  "source_archive": "IFARLAB-QC-1.2.0-mut.0007.src.tar.gz",
+  "source_sha256": "8a483fdf14ab7338af3fca4bff71832400dcaa3d78adaf6f1a0f38629f175db0",
+  "sut_id": "IFARLAB-QC",
+  "version": "1.2.0-mut.0007"
+}

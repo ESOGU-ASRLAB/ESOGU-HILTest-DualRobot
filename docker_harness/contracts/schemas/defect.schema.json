@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/defect.schema.json",
+  "title": "defect.json (ASRLab STLC Manager)",
+  "description": "Identity and link fields only; IFARLAB stores and indexes it. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "defect_id",
+    "sut_version",
+    "requirement_id",
+    "test_case_id",
+    "run_id",
+    "fail_cause",
+    "status"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "defect_id": {
+      "type": "string",
+      "pattern": "^D-[0-9]{4}-[0-9]{4}$"
+    },
+    "sut_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+    },
+    "requirement_id": {
+      "type": "string",
+      "pattern": "^QCR-[0-9]{3}$"
+    },
+    "test_case_id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*_[0-9]{3}$"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^SC-[0-9]{3}$"
+    },
+    "fail_cause": {
+      "const": "sut"
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "symptom": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "proposed_patch": {
+      "type": "string",
+      "pattern": "^P-[0-9]{4}-[0-9]{4}$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "fixed",
+        "closed",
+        "rejected"
+      ]
+    }
+  }
+}

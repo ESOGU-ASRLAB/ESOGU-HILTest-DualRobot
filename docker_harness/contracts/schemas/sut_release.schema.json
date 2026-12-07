@@ -1,0 +1,211 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/sut_release.schema.json",
+  "title": "sut_release.json (IFARLAB QC team)",
+  "description": "One immutable SUT version (decision 22). source_sha256 = sha256 of the source archive bytes. The same version with another sha256 is rejected. fixes lists the defects this version closes (FIX-03). packages lists the SUT packages (role sut) and the pinned dependencies (role pinned_dependency: hash recorded, no coverage or mutation). kind (2026-11-24, decision 25): release | mutant; a record WITHOUT kind (every record before 2026-11-24) is a release. A mutant is registered by IFARLAB from ASRLab's mutant_request.json: version <base_version>-mut.NNNN (NNNN = the mutant_id's number), base_version, mutant_id and mutation_type are required, previous_version is null and fixes is empty; it is built into its own install dir and never enters a requirement decision, regression, ratio or release candidate. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "sut_id",
+    "version",
+    "commit",
+    "source_sha256",
+    "requirements_set_version",
+    "previous_version",
+    "fixes"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "sut_id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+    },
+    "commit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "description": "ROS 2 workspace commit; null while the workspace has no VCS."
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_archive": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requirements_set_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "build": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "image_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "previous_version": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "fixes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^D-[0-9]{4}-[0-9]{4}$"
+      },
+      "uniqueItems": true
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "role"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "role": {
+            "enum": [
+              "sut",
+              "pinned_dependency"
+            ]
+          },
+          "language": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "released_at": {
+      "type": "string",
+      "minLength": 10,
+      "description": "ISO-8601 with offset"
+    },
+    "kind": {
+      "enum": [
+        "release",
+        "mutant"
+      ],
+      "description": "absent = release (records before 2026-11-24)"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "free text of the releasing team (e.g. 'this version carries an injected fault'); never read by the verdict engine (2026-11-25)"
+    },
+    "base_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+    },
+    "mutant_id": {
+      "type": "string",
+      "pattern": "^M-[0-9]{4}-[0-9]{4}$"
+    },
+    "mutation_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "mutation": {
+      "type": "object",
+      "required": [
+        "diff_sha256",
+        "request_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "diff_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "kind": {
+        "const": "mutant"
+      }
+    },
+    "required": [
+      "kind"
+    ]
+  },
+  "then": {
+    "required": [
+      "base_version",
+      "mutant_id",
+      "mutation_type",
+      "mutation"
+    ],
+    "properties": {
+      "version": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-mut\\.[0-9]{4}$"
+      },
+      "previous_version": {
+        "type": "null"
+      },
+      "fixes": {
+        "maxItems": 0
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "base_version": false,
+      "mutant_id": false,
+      "mutation": false
+    }
+  }
+}

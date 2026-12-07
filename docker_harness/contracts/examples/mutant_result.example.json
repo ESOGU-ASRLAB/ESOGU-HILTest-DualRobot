@@ -1,0 +1,38 @@
+{
+  "base_version": "1.2.0",
+  "decided_at": "2026-11-24T10:30:00+03:00",
+  "engine_version": "2.6.0",
+  "killed_by": [
+    "R-20261124-0101"
+  ],
+  "mutant_id": "M-2026-0007",
+  "not_run": [],
+  "outcome": "killed",
+  "request_sha256": "1f58b9145b24d108d7ac38887338b3ea3229833b9c1e418250343f907bfd1047",
+  "run_ids": [
+    "R-20261124-0101",
+    "R-20261124-0102"
+  ],
+  "runs": [
+    {
+      "fail_cause": "sut",
+      "reason": "QCR-001: trajectory_duration_s 27.3 > 20 s",
+      "run_id": "R-20261124-0101",
+      "test_case_id": "REF_001",
+      "verdict": "FAIL"
+    },
+    {
+      "fail_cause": null,
+      "reason": "all checks passed",
+      "run_id": "R-20261124-0102",
+      "test_case_id": "REF_002",
+      "verdict": "PASS"
+    }
+  ],
+  "schema_version": "1.0",
+  "sut": {
+    "source_sha256": "8a483fdf14ab7338af3fca4bff71832400dcaa3d78adaf6f1a0f38629f175db0",
+    "sut_id": "IFARLAB-QC",
+    "version": "1.2.0-mut.0007"
+  }
+}

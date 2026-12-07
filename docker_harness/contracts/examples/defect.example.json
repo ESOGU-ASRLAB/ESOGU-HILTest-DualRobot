@@ -1,0 +1,16 @@
+{
+  "defect_id": "D-2026-0007",
+  "evidence": [
+    "runs/R-20261122-0001/robot.mcap"
+  ],
+  "fail_cause": "sut",
+  "proposed_patch": "P-2026-0007",
+  "requirement_id": "QCR-001",
+  "run_id": "R-20261122-0001",
+  "schema_version": "1.0",
+  "severity": "high",
+  "status": "open",
+  "sut_version": "1.1.0",
+  "symptom": "trajectory_duration_s 27.9 > 20 s",
+  "test_case_id": "MOTION_004"
+}

@@ -1,0 +1,630 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/requirement_report.schema.json",
+  "title": "Requirement report (verdict engine requirement_report())",
+  "description": "Requirement decisions of one SUT version from the latest run of every test case, regressions against the previous version (FIX-04) and the coverage ratios. Produced by IFARLAB's index and recomputable by ASRLab from the verdict.json files. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "engine_version",
+    "sut_version",
+    "verification_level",
+    "requirements",
+    "regressions",
+    "ratios"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "engine_version": {
+      "type": "string"
+    },
+    "sut_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "previous_sut_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "verification_level": {
+      "enum": [
+        "twin",
+        "hil",
+        "physical"
+      ]
+    },
+    "requirements_set_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "previous_sets": {
+      "type": "object",
+      "description": "runs of earlier QCR sets (history; not counted)",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "runs",
+          "test_cases",
+          "verdicts"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "runs": {
+            "type": "integer"
+          },
+          "test_cases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "verdicts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "requirement_id",
+          "version",
+          "status",
+          "reason",
+          "test_cases"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "requirement_id": {
+            "type": "string",
+            "pattern": "^QCR-[0-9]{3}$"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_VERIFIED",
+              "NOT_COVERED",
+              "STALE"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "mandatory",
+              "desired",
+              null
+            ],
+            "description": "copied from requirements.json"
+          },
+          "type": {
+            "enum": [
+              "functional",
+              "non_functional",
+              null
+            ],
+            "description": "copied from requirements.json"
+          },
+          "sut_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verification_level": {
+            "enum": [
+              "twin",
+              "hil",
+              "physical"
+            ]
+          },
+          "test_cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "test_case_id",
+                "run_id",
+                "verdict",
+                "fail_cause",
+                "outcome",
+                "outcome_fail_cause",
+                "stale"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "test_case_id": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9]*_[0-9]{3}$"
+                },
+                "test_case_version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "run_id": {
+                  "type": "string",
+                  "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+                },
+                "submission_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^S-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verdict": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "INCONCLUSIVE"
+                  ]
+                },
+                "fail_cause": {
+                  "enum": [
+                    "sut",
+                    "test_artifact",
+                    "infrastructure",
+                    null
+                  ]
+                },
+                "stale": {
+                  "type": "boolean"
+                },
+                "outcome": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "INCONCLUSIVE"
+                  ],
+                  "description": "this requirement's outcome in the run: its own acceptance criteria and the shared checks (code quality, general rules, reset, oracle, assertion)"
+                },
+                "outcome_fail_cause": {
+                  "enum": [
+                    "sut",
+                    "test_artifact",
+                    "infrastructure",
+                    null
+                  ]
+                },
+                "stale_reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "regressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "requirement_id",
+          "previous_status",
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "requirement_id": {
+            "type": "string",
+            "pattern": "^QCR-[0-9]{3}$"
+          },
+          "previous_status": {
+            "const": "PASS"
+          },
+          "status": {
+            "const": "FAIL"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "ratios": {
+      "type": "object",
+      "required": [
+        "requirements_total",
+        "covered",
+        "passed",
+        "coverage",
+        "verification",
+        "acceptance_total",
+        "acceptance_checked",
+        "acceptance_coverage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "requirements_total": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "covered": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "passed": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "coverage": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "verification": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "acceptance_total": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "acceptance_checked": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "acceptance_coverage": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "by_type": {
+          "type": "object",
+          "required": [
+            "functional",
+            "non_functional"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "functional": {
+              "type": "object",
+              "required": [
+                "requirements_total",
+                "covered",
+                "passed",
+                "coverage",
+                "verification",
+                "acceptance_total",
+                "acceptance_checked",
+                "acceptance_coverage"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "requirements_total": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "covered": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "passed": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "coverage": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "verification": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "acceptance_total": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "acceptance_checked": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "acceptance_coverage": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            },
+            "non_functional": {
+              "type": "object",
+              "required": [
+                "requirements_total",
+                "covered",
+                "passed",
+                "coverage",
+                "verification",
+                "acceptance_total",
+                "acceptance_checked",
+                "acceptance_coverage"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "requirements_total": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "covered": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "passed": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "coverage": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "verification": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "acceptance_total": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "acceptance_checked": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "acceptance_coverage": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "description": "design section 6: separate denominators for functional and non-functional QCRs"
+        }
+      }
+    },
+    "all_requirements_met": {
+      "type": "object",
+      "required": [
+        "targets",
+        "by_type",
+        "met"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "targets": {
+          "type": "object",
+          "required": [
+            "functional",
+            "non_functional"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "functional": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "non_functional": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        },
+        "by_type": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "target",
+              "coverage",
+              "verification",
+              "met"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "coverage": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "verification": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "met": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "met": {
+          "type": "boolean"
+        }
+      },
+      "description": "present when the query gives targets (report configuration, NOT the rule set): every type meets its target for coverage and verification. Separate from release_candidate_exit."
+    },
+    "set_problems": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "problems that make the QCR set invalid (e.g. a QCR without priority)"
+    },
+    "mandatory_without_test_case": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^QCR-[0-9]{3}$"
+      },
+      "description": "GEN-01: mandatory QCRs with no test case run (NOT_COVERED)"
+    },
+    "release_candidate_exit": {
+      "type": "object",
+      "required": [
+        "requirement_coverage_100",
+        "acceptance_coverage_100",
+        "mandatory_all_pass",
+        "mandatory_not_pass",
+        "desired_not_pass",
+        "blocking",
+        "met"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "requirement_coverage_100": {
+          "type": "boolean"
+        },
+        "acceptance_coverage_100": {
+          "type": "boolean"
+        },
+        "mandatory_all_pass": {
+          "type": "boolean"
+        },
+        "mandatory_not_pass": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "requirement_id",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "requirement_id": {
+                "type": "string",
+                "pattern": "^QCR-[0-9]{3}$"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "desired_not_pass": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "requirement_id",
+              "status"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "requirement_id": {
+                "type": "string",
+                "pattern": "^QCR-[0-9]{3}$"
+              },
+              "status": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "reported, never blocking"
+        },
+        "blocking": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "met": {
+          "type": "boolean"
+        }
+      },
+      "description": "REL-01 exit criterion: requirement and acceptance coverage 100 % and every mandatory QCR PASS. Separate from the 'all requirements met' targets (report configuration)."
+    }
+  }
+}

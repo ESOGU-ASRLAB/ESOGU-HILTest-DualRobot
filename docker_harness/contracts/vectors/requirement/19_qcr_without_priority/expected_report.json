@@ -1,0 +1,129 @@
+{
+  "engine_version": "2.6.0",
+  "mandatory_without_test_case": [],
+  "previous_sut_version": null,
+  "ratios": {
+    "acceptance_checked": 1,
+    "acceptance_coverage": 1.0,
+    "acceptance_total": 1,
+    "by_type": {
+      "functional": {
+        "acceptance_checked": 0,
+        "acceptance_coverage": null,
+        "acceptance_total": 0,
+        "coverage": 1.0,
+        "covered": 2,
+        "passed": 2,
+        "requirements_total": 2,
+        "verification": 1.0
+      },
+      "non_functional": {
+        "acceptance_checked": 1,
+        "acceptance_coverage": 1.0,
+        "acceptance_total": 1,
+        "coverage": 1.0,
+        "covered": 1,
+        "passed": 1,
+        "requirements_total": 1,
+        "verification": 1.0
+      }
+    },
+    "coverage": 1.0,
+    "covered": 3,
+    "passed": 3,
+    "requirements_total": 3,
+    "verification": 1.0
+  },
+  "regressions": [],
+  "release_candidate_exit": {
+    "acceptance_coverage_100": true,
+    "blocking": [
+      "invalid QCR set: QCR-003: priority missing (mandatory | desired; no default)"
+    ],
+    "desired_not_pass": [],
+    "mandatory_all_pass": true,
+    "mandatory_not_pass": [],
+    "met": false,
+    "requirement_coverage_100": true
+  },
+  "requirements": [
+    {
+      "priority": "mandatory",
+      "reason": "MOTION_004 PASS (R-20261121-0101)",
+      "requirement_id": "QCR-001",
+      "status": "PASS",
+      "sut_version": "1.0.0",
+      "test_cases": [
+        {
+          "fail_cause": null,
+          "outcome": "PASS",
+          "outcome_fail_cause": null,
+          "run_id": "R-20261121-0101",
+          "stale": false,
+          "stale_reasons": [],
+          "submission_id": "S-2026-11-21-0003",
+          "test_case_id": "MOTION_004",
+          "test_case_version": "1.0",
+          "verdict": "PASS"
+        }
+      ],
+      "type": "non_functional",
+      "verification_level": "twin",
+      "version": "1.0"
+    },
+    {
+      "priority": "mandatory",
+      "reason": "MOTION_004 PASS (R-20261121-0101)",
+      "requirement_id": "QCR-002",
+      "status": "PASS",
+      "sut_version": "1.0.0",
+      "test_cases": [
+        {
+          "fail_cause": null,
+          "outcome": "PASS",
+          "outcome_fail_cause": null,
+          "run_id": "R-20261121-0101",
+          "stale": false,
+          "stale_reasons": [],
+          "submission_id": "S-2026-11-21-0003",
+          "test_case_id": "MOTION_004",
+          "test_case_version": "1.0",
+          "verdict": "PASS"
+        }
+      ],
+      "type": "functional",
+      "verification_level": "twin",
+      "version": "1.0"
+    },
+    {
+      "priority": null,
+      "reason": "MOTION_010 PASS (R-20261121-0102)",
+      "requirement_id": "QCR-003",
+      "status": "PASS",
+      "sut_version": "1.0.0",
+      "test_cases": [
+        {
+          "fail_cause": null,
+          "outcome": "PASS",
+          "outcome_fail_cause": null,
+          "run_id": "R-20261121-0102",
+          "stale": false,
+          "stale_reasons": [],
+          "submission_id": "S-2026-11-21-0004",
+          "test_case_id": "MOTION_010",
+          "test_case_version": "1.0",
+          "verdict": "PASS"
+        }
+      ],
+      "type": "functional",
+      "verification_level": "twin",
+      "version": "1.0"
+    }
+  ],
+  "schema_version": "1.0",
+  "set_problems": [
+    "QCR-003: priority missing (mandatory | desired; no default)"
+  ],
+  "sut_version": "1.0.0",
+  "verification_level": "twin"
+}

@@ -1,0 +1,7 @@
+[Unit]
+Description=Start the STLC run dispatcher of the production root (it takes the stlc inbox in)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/colcon_ws/src/docker_harness
+ExecStart=/usr/bin/python3 -m stlc_trace dispatcher-start

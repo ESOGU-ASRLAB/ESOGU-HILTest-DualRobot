@@ -1,0 +1,42 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/promotion.schema.json",
+  "title": "promotion.json (ASRLab engineer)",
+  "description": "Identity and link fields only. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "promotion_id",
+    "rc_id",
+    "rc_report_sha256",
+    "approved_by",
+    "date"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "promotion_id": {
+      "type": "string",
+      "pattern": "^PRM-[0-9]{4}-[0-9]{4}$"
+    },
+    "rc_id": {
+      "type": "string",
+      "pattern": "^RC-(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)-[1-9][0-9]*$"
+    },
+    "rc_report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "approved_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "date": {
+      "type": "string",
+      "minLength": 10,
+      "description": "ISO-8601 with offset"
+    }
+  }
+}

@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="/static/css/analytics.css">
     <link rel="stylesheet" href="/static/css/anomaly.css">
     <link rel="stylesheet" href="/static/css/freemove.css">
+    <link rel="stylesheet" href="/static/css/stlc.css">
+    <link rel="stylesheet" href="/static/css/trace.css">
 
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
@@ -52,6 +54,12 @@
         <button class="tab-btn" id="tab-btn-freemove" onclick="switchTab('freemove')">
             🕹️ Free Move
         </button>
+        <button class="tab-btn" id="tab-btn-stlc" onclick="switchTab('stlc')">
+            🧪 STLC Manager Digital Twin
+        </button>
+        <button class="tab-btn" id="tab-btn-trace" onclick="switchTab('trace')">
+            🔗 Traceability
+        </button>
     </div>
 </div>
 
@@ -70,7 +78,7 @@
         <p class="modal-desc">
             This dashboard lets you remotely monitor and operate IFARLAB's dual-arm cell
             (a UR10e + a Kawasaki RS005L, sharing an AGV rail and SICK cameras). The
-            hamburger menu at the top gives you 4 tabs:
+            hamburger menu at the top gives you 5 tabs:
         </p>
         <ul class="welcome-list">
             <li><strong>🏠 Dashboard</strong> — start/stop the scenarios (Multi-Robot
@@ -82,6 +90,13 @@
                 are monitored.</li>
             <li><strong>🕹️ Free Move</strong> — drag the robots to a target pose and
                 run it with Plan/Execute, without writing a scripted scenario.</li>
+            <li><strong>🧪 STLC Manager Digital Twin</strong> — the simulation-only
+                digital-twin pool STLC Manager runs its generated tests on: start/stop
+                the pool, see each twin's state, motion and test, watch one twin's
+                web camera and open Gazebo GUI windows on the taskbar.</li>
+            <li><strong>🔗 Traceability</strong> — requirement × test case matrix, why
+                each requirement is PASS or FAIL (measured value, threshold, run), the
+                model that generated each test and the evidence files of every run.</li>
         </ul>
 
         <h4 class="welcome-section-title">Before running the robots</h4>
@@ -1041,6 +1056,29 @@
                     {{ freemove_params("kawasaki", default_velocity=0.02, default_acceleration=0.02) }}
                     {{ freemove_joints("kawasaki") }}
                 </div>
+
+                <!-- UR DOUT2 = forward enable, AO0 = 0-10 V speed (conveyor.py) -->
+                <div class="fm-arm-card" id="conveyor-card">
+                    <h3><span class="fm-dot" style="--uc-color:#10b981"></span> Conveyor</h3>
+                    <p class="fm-status" id="conveyor-state">Waiting for status.</p>
+                    <div class="toggle-container conveyor-switch" title="DOUT2 (forward enable). Switching on always starts at 0 V.">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="conveyor-toggle" disabled>
+                            <span class="slider"></span>
+                        </label>
+                        <span class="toggle-label">Conveyor enable (DOUT2)</span>
+                    </div>
+                    <label class="fm-param-row" for="conveyor-volts">
+                        <span>Speed (AO0)</span>
+                        <span class="conveyor-target" id="conveyor-target">0.0 V</span>
+                    </label>
+                    <input type="range" id="conveyor-volts" min="0" max="10" step="0.1" value="0" disabled>
+                    <div class="fm-actions">
+                        <!-- Never disabled: stop must work even when the state is unknown -->
+                        <button type="button" class="fm-btn conveyor-stop" id="conveyor-stop">■ Stop conveyor</button>
+                    </div>
+                    <p class="fm-status bad" id="conveyor-error" role="alert"></p>
+                </div>
             </div>
         </div>
 
@@ -1060,11 +1098,294 @@
 </div>
 <!-- ===== /VIEW: FREE MOVE ===== -->
 
+<!-- ===== VIEW: STLC MANAGER DIGITAL TWIN ===== -->
+<div id="view-stlc" hidden>
+    <header class="analytics-header">
+        <div class="analytics-title">
+            <h1>🧪 STLC Manager Digital Twin</h1>
+            <p>The simulation-only digital twins STLC Manager (ASRLAB) runs its
+               generated tests on. Twin N runs ifarlab_digital_twin.launch.py in
+               ROS_DOMAIN_ID 10+N; tests reach a free twin through run_test.sh.</p>
+        </div>
+        <div class="analytics-toolbar">
+            <span class="an-conn" id="stlc-conn">● NO CONNECTION</span>
+        </div>
+    </header>
+
+    <!-- Pool controls (docker_harness/twins/twins.sh on the server) -->
+    <section class="an-card" style="margin-bottom:18px;">
+        <h3>Twin pool <small>— nothing starts at boot; twins run only after Start</small></h3>
+        <div class="stlc-pool">
+            <label for="stlc-count">Twins</label>
+            <input type="number" id="stlc-count" min="1" max="50" value="16">
+            <button class="stlc-btn primary" id="stlc-start-btn" onclick="stlcStartPool()">▶ Start pool</button>
+            <button class="stlc-btn danger" id="stlc-stop-btn" onclick="stlcStopPool()">■ Stop pool</button>
+            <span class="stlc-pool-msg" id="stlc-pool-msg"></span>
+        </div>
+    </section>
+
+    <!-- Test runs: send ~/stlc_runs test files to the pool the way STLC Manager does -->
+    <section class="an-card" style="margin-bottom:18px;">
+        <h3>Test runs <small>— sends STLC test files from ~/stlc_runs to the ready twins
+            through run_test.sh, the same call STLC Manager makes</small></h3>
+        <div class="stlc-pool">
+            <label for="stlc-test-count">Tests</label>
+            <input type="number" id="stlc-test-count" min="1" max="500" value="16">
+            <label for="stlc-test-order">Pick</label>
+            <select id="stlc-test-order" class="stlc-select">
+                <option value="newest" selected>newest first</option>
+                <option value="random">random</option>
+            </select>
+            <label class="stlc-check" title="Only files that pass docker_harness/validate_generated.py, as STLC should send them">
+                <input type="checkbox" id="stlc-test-validated" checked> only validator-passing files
+            </label>
+            <button class="stlc-btn primary" id="stlc-test-start-btn" onclick="stlcStartTests()">▶ Run tests</button>
+            <button class="stlc-btn danger" id="stlc-test-stop-btn" onclick="stlcStopTests()" disabled>■ Stop runs</button>
+        </div>
+        <div class="stlc-test-progress" id="stlc-test-progress" hidden>
+            <div class="stlc-progress-bar"><div class="stlc-progress-fill" id="stlc-test-fill"></div></div>
+            <span id="stlc-test-text"></span>
+        </div>
+        <div class="an-table-wrap stlc-test-wrap" id="stlc-test-wrap" hidden>
+            <table class="an-table stlc-table">
+                <thead>
+                    <tr><th>#</th><th>test file · run</th><th>twin</th><th>state</th><th>exit</th><th>verdict</th><th>reset</th><th>time</th></tr>
+                </thead>
+                <tbody id="stlc-test-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="stlc-summary">
+        <div class="stlc-stat"><div class="stlc-stat-label">Twins</div>
+            <div class="stlc-stat-value" id="stlc-total">—</div></div>
+        <div class="stlc-stat"><div class="stlc-stat-label">Ready</div>
+            <div class="stlc-stat-value" id="stlc-ready">—</div></div>
+        <div class="stlc-stat"><div class="stlc-stat-label">Running a test</div>
+            <div class="stlc-stat-value" id="stlc-busy">—</div></div>
+        <div class="stlc-stat"><div class="stlc-stat-label">Robots moving</div>
+            <div class="stlc-stat-value" id="stlc-moving">—</div></div>
+        <div class="stlc-stat"><div class="stlc-stat-label">Free RAM</div>
+            <div class="stlc-stat-value"><span id="stlc-mem">—</span> <small>GB</small></div></div>
+    </div>
+
+    <div class="stlc-warn" id="stlc-warn" hidden></div>
+
+    <div class="stlc-grid">
+        <section class="an-card">
+            <h3>Twins <small>— refreshed every 1.5 s</small></h3>
+            <div class="an-table-wrap" style="max-height:none;">
+                <table class="an-table stlc-table">
+                    <thead>
+                        <tr>
+                            <th>twin</th><th>state</th><th>up · RAM</th><th>RTF · sim time</th>
+                            <th>UR10e</th><th>Kawasaki</th><th>STLC test</th><th>last result</th>
+                        </tr>
+                    </thead>
+                    <tbody id="stlc-body">
+                        <tr><td colspan="8" class="an-empty">Loading…</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="an-card">
+            <h3>Web camera <small>— one twin at a time</small></h3>
+            <div class="stlc-viewer-bar">
+                <select id="stlc-view-select"></select>
+                <button class="stlc-btn primary" id="stlc-view-btn" onclick="stlcView()">👁 Watch</button>
+                <button class="stlc-btn" id="stlc-close-btn" onclick="stlcCloseView()">✕ Close</button>
+                <span class="stlc-viewer-status" id="stlc-view-status"></span>
+            </div>
+            <div class="stlc-viewer-frame">
+                <img id="stlc-view-img" alt="Web camera of the selected twin" hidden>
+                <div class="stlc-viewer-placeholder" id="stlc-view-placeholder">
+                    Pick a twin and press Watch to see its web camera here.
+                </div>
+            </div>
+            <p class="an-note">The fixed web_camera of the twin's world, scaled down to
+               960×540 at 10 fps. Watching another twin switches the subscription; it is
+               dropped when you leave this tab or after 30 s without a viewer.
+               <strong>GUI</strong> in the table opens that twin's full Gazebo GUI as a
+               minimized window "twinN — Gazebo" on the IFARLAB desktop taskbar
+               (~1.5 GB RAM each, at most 4 at once).</p>
+        </section>
+    </div>
+</div>
+<!-- ===== /VIEW: STLC MANAGER DIGITAL TWIN ===== -->
+
+<!-- ===== VIEW: TRACEABILITY ===== -->
+<div id="view-trace" hidden>
+    <header class="analytics-header">
+        <div class="analytics-title">
+            <h1>🔗 Traceability</h1>
+            <p>Per SUT version: which requirement (QCR) is verified by which test case, which model
+               generated it, and why each requirement is PASS, FAIL, NOT_VERIFIED, NOT_COVERED or STALE —
+               with the measured value, the threshold, the run and the cause of every FAIL. Results are
+               "verified in the twin"; they do not replace physical verification. Source: the run
+               archive (read-only).</p>
+        </div>
+    </header>
+
+    <section class="an-card" id="trace-summary"><p class="stlc-muted">Loading…</p></section>
+
+    <section class="an-card">
+        <h3>Requirements of this SUT version <small>— latest run of every linked test case; outcome = this requirement's
+            own criteria + the shared checks; [fail_cause]</small></h3>
+        <div class="an-table-wrap" style="max-height:none;">
+            <table class="an-table stlc-table">
+                <thead><tr><th>requirement</th><th>status</th><th>runs (outcome)</th><th>reason</th></tr></thead>
+                <tbody id="trace-req-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="an-card">
+        <h3>Requirement × test case × SUT version <small>— one index query (TRC-04); click a cell for its run</small></h3>
+        <div class="an-table-wrap" style="max-height:none;">
+            <table class="an-table stlc-table">
+                <thead id="trace-matrix-head"></thead>
+                <tbody id="trace-matrix-body"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="an-card">
+        <h3>Promotion <small>— IP4, simulation part: release candidate exit criteria and the gate's recorded decisions;
+            the real cell (installation, smoke test, rollback, twin fidelity) is out of scope</small></h3>
+        <div id="trace-promo"><p class="stlc-muted">Loading…</p></div>
+    </section>
+
+    <div class="trace-grid">
+        <section class="an-card">
+            <h3>Contradictory verdicts <small>— assertion and robot evaluation disagree: human review (VRD-05)</small></h3>
+            <div class="an-table-wrap">
+                <table class="an-table stlc-table">
+                    <thead><tr><th>run</th><th>test case</th><th>SUT</th><th>assertion / robot</th><th>verdict</th><th>reason</th></tr></thead>
+                    <tbody id="trace-contra-body"></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="an-card">
+            <h3>Reverse questions <small>— TRC-05</small></h3>
+            <p class="trace-kv">
+                <input id="trace-q-req" size="9" placeholder="QCR-012"> <button class="stlc-btn" onclick="traceQuery('tests-for-requirement', 'trace-q-req')">Which tests verify it?</button><br>
+                <input id="trace-q-sut" size="9" placeholder="1.3.0"> <button class="stlc-btn" onclick="traceQuery('failing-requirements', 'trace-q-sut')">Which QCRs FAIL in this SUT version?</button><br>
+                <input id="trace-q-def" size="12" placeholder="D-2026-0007"> <button class="stlc-btn" onclick="traceQuery('defect-closure', 'trace-q-def')">Closed by which patch, in which version?</button><br>
+                <input id="trace-q-dep" size="13" placeholder="DEP-2026-0002"> <button class="stlc-btn" onclick="traceQuery('deployment-evidence', 'trace-q-dep')">Evidence behind this deployment?</button><br>
+                <input id="trace-q-prm" size="13" placeholder="PRM-2026-0001"> <button class="stlc-btn" onclick="traceQuery('promotion-evidence', 'trace-q-prm')">Evidence behind this promotion?</button><br>
+                <input id="trace-q-tc" size="11" placeholder="MOTION_004"> <button class="stlc-btn" onclick="traceQuery('model-of-test-case', 'trace-q-tc')">Which model generated it?</button>
+                <button class="stlc-btn" onclick="traceQuery('inconclusive-runs')">INCONCLUSIVE runs</button>
+                <button class="stlc-btn" onclick="traceQuery('suite-duration')">Full suite times</button>
+                <button class="stlc-btn" onclick="traceQuery('mutants')" title="decision 25: never part of a requirement decision">Mutants</button>
+                <button class="stlc-btn" onclick="traceQuery('local-regressions')" title="trace regress (origin ifarlab_local): local trial only">Local regressions</button>
+            </p>
+            <div id="trace-query-out"></div>
+        </section>
+    </div>
+
+    <div class="trace-grid">
+        <section class="an-card">
+            <h3>Runs <small>— one run = one test case; newest first; click a run id</small></h3>
+            <div class="an-table-wrap">
+                <table class="an-table stlc-table">
+                    <thead><tr><th>run</th><th>submission · test case · file</th><th>SUT</th><th>model</th><th>twin</th>
+                        <th>verdict</th><th>delivery</th></tr></thead>
+                    <tbody id="trace-runs-body"></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="an-card" id="trace-run">
+            <h3>Run details</h3>
+            <p class="stlc-muted">Pick a run to see its checks, model, SUT, twin_config, environment and evidence files.</p>
+        </section>
+    </div>
+
+    <div class="trace-grid">
+        <section class="an-card">
+            <h3>Run queue <small>— pending and running test case runs, their twins</small></h3>
+            <div class="an-table-wrap">
+                <table class="an-table stlc-table">
+                    <thead><tr><th>run</th><th>state</th><th>twin</th><th>submission</th><th>test case</th><th>SUT</th><th>since</th></tr></thead>
+                    <tbody id="trace-queue-body"></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="an-card">
+            <h3>SUT history <small>— versions, the defects they fix, regressions (PASS before, FAIL now)</small></h3>
+            <div class="an-table-wrap">
+                <table class="an-table stlc-table">
+                    <thead><tr><th>version</th><th>previous</th><th>fixes</th><th>source sha256</th><th>regressions</th></tr></thead>
+                    <tbody id="trace-sut-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="trace-grid">
+        <section class="an-card">
+            <h3>Models <small>— share of PASS among the latest test case runs</small></h3>
+            <div class="an-table-wrap">
+                <table class="an-table stlc-table">
+                    <thead><tr><th>model</th><th>runs</th><th>PASS</th><th>PASS %</th></tr></thead>
+                    <tbody id="trace-models-body"></tbody>
+                </table>
+            </div>
+        </section>
+        <section class="an-card">
+            <h3>Rejected submissions <small>— not run; not a robotic FAIL; returned as &lt;id&gt;__REJECTED.result.tar</small></h3>
+            <div class="an-table-wrap">
+                <table class="an-table stlc-table">
+                    <thead><tr><th>submission</th><th>checked · delivery</th><th>reasons</th></tr></thead>
+                    <tbody id="trace-rejected-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+<!-- ===== /VIEW: TRACEABILITY ===== -->
+
+<!-- ===== Launch mode (stlc: only the STLC and Traceability tabs; see app.py) ===== -->
+<script>
+window.DASHBOARD_MODE = "{{ dashboard_mode or 'real' }}";
+if (window.DASHBOARD_MODE === "stlc") {
+    window.io = function () {      // no socket in stlc mode: a silent stand-in for dashboard.js
+        return { on: function () {}, emit: function () {}, connected: false };
+    };
+}
+</script>
 <!-- ===== JavaScript ===== -->
 <script src="/static/js/dashboard.js"></script>
+<script src="/static/js/conveyor.js"></script>
 <script src="/static/js/analytics.js"></script>
 <script src="/static/js/anomaly.js"></script>
 <script src="/static/js/freemove.js"></script>
+<script src="/static/js/stlc.js"></script>
+<script src="/static/js/trace.js"></script>
 
+<script>
+if (window.DASHBOARD_MODE === "stlc") {
+    ["home", "analytics", "anomaly", "freemove"].forEach(function (t) {
+        var b = document.getElementById("tab-btn-" + t);
+        if (b) b.hidden = true;
+    });
+    var w = document.getElementById("welcome-modal");
+    if (w) w.classList.remove("visible");
+    var hb = document.getElementById("help-btn");
+    if (hb) hb.hidden = true;
+    var note = document.createElement("span");
+    note.className = "stlc-muted";
+    note.style.marginLeft = "12px";
+    note.textContent = "stlc mode: real-robot tabs off (start without --stlc)";
+    var ts = document.getElementById("tab-switcher");
+    if (ts) ts.appendChild(note);
+    var sw = function () {
+        var m = document.getElementById("welcome-modal");
+        if (m) m.classList.remove("visible");
+        if (typeof switchTab === "function") switchTab(location.hash === "#trace" ? "trace" : "stlc");
+    };
+    if (document.readyState === "complete") sw(); else window.addEventListener("load", sw);
+}
+</script>
 </body>
 </html>

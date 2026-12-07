@@ -1,0 +1,126 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/scenario_catalog.schema.json",
+  "title": "scenario_catalog.json (IFARLAB)",
+  "description": "Known parts and scenes in the twin; the ground truth of inspection tests (decision 23). Phase 2: the first phase covers motion requirements only, the catalog may be empty. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "catalog_version",
+    "scenarios"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "catalog_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "scenario_id",
+          "part_model",
+          "condition",
+          "ground_truth"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "scenario_id": {
+            "type": "string",
+            "pattern": "^SC-[0-9]{3}$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "part_model": {
+            "type": "string",
+            "minLength": 1
+          },
+          "condition": {
+            "enum": [
+              "good",
+              "defective"
+            ]
+          },
+          "defect": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$",
+                "description": "e.g. joint_limit, planning_timeout, surface_scratch"
+              },
+              "size_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "location": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          },
+          "variation": {
+            "type": "object",
+            "required": [],
+            "additionalProperties": false,
+            "properties": {
+              "lighting": {
+                "type": "string"
+              },
+              "pose_offset": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 6,
+                "maxItems": 6
+              }
+            }
+          },
+          "ground_truth": {
+            "type": "object",
+            "required": [
+              "inspection_decision"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "inspection_decision": {
+                "enum": [
+                  "accept",
+                  "reject"
+                ]
+              },
+              "defect_type": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$",
+                    "description": "e.g. joint_limit, planning_timeout, surface_scratch"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

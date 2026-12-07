@@ -1,0 +1,22 @@
+[Unit]
+Description=IFARLAB digital twin %i (headless Gazebo, simulation only, ROS_DOMAIN_ID 10+%i)
+
+# Started only on demand (twins.sh start / systemctl --user start twin@N).
+# There is deliberately no [Install] section, so the unit cannot be enabled and
+# never starts at boot.
+
+[Service]
+Type=simple
+ExecStart=%h/colcon_ws/src/docker_harness/twins/twin_start.sh %i
+# ros2 launch shuts its children down cleanly on SIGINT; give it 30 s, then kill.
+KillSignal=SIGINT
+TimeoutStopSec=30
+# A twin that runs out of memory kills only itself, not the desktop.
+# Measured 2026-11-04: 2.0-2.4 GB per twin.
+MemoryMax=4500M
+# Optional: pin twins to the E-cores (i9-14900: CPUs 16-31). Measured 2026-11-04
+# with 12 pinned twins under load: RTF ~1.0, P-cores 1 % busy. The 20-twin
+# measurement ran without pinning.
+#CPUAffinity=16-31
+Restart=on-failure
+RestartSec=10

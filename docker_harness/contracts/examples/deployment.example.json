@@ -1,0 +1,16 @@
+{
+  "action": "install",
+  "cell": "IFARLAB QC cell",
+  "date": "2026-12-02T09:00:00+03:00",
+  "deployment_id": "DEP-2026-0001",
+  "previous_deployment_id": null,
+  "promotion_id": "PRM-2026-0001",
+  "schema_version": "1.0",
+  "status": "planned",
+  "sut": {
+    "source_sha256": "031d8fe88d48da95e37b01b709fbaf44b5328810c7525907518f2ec7863bfd3d",
+    "sut_id": "IFARLAB-QC",
+    "version": "1.0.0"
+  },
+  "twin_fidelity_sha256": "8541c2d149faea7b7e534fcd56f5d352c7ed5a620d81394c002a17f07e18a567"
+}

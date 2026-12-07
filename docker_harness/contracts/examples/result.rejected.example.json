@@ -1,0 +1,23 @@
+{
+  "admission": "REJECTED",
+  "files": [],
+  "kind": "rejected",
+  "package": "S-2026-11-21-0009__REJECTED.result.tar",
+  "rejection": {
+    "checked_at": "2026-11-21T11:00:00+03:00",
+    "checks": [
+      {
+        "check": "code_sha256",
+        "detail": "manifest 9f1c..., file 77ab...",
+        "passed": false
+      }
+    ],
+    "code_sha256": "5694d08a2e53ffcae0c3103e5ad6f6076abd960eb1f8a56577040bc1028f702b",
+    "reasons": [
+      "code_sha256 mismatch"
+    ]
+  },
+  "run_id": null,
+  "schema_version": "1.0",
+  "submission_id": "S-2026-11-21-0009"
+}

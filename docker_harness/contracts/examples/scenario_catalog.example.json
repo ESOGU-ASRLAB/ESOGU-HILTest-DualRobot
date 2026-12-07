@@ -1,0 +1,46 @@
+{
+  "catalog_version": "SC-CAT-0.1",
+  "scenarios": [
+    {
+      "condition": "good",
+      "description": "good part",
+      "ground_truth": {
+        "defect_type": null,
+        "inspection_decision": "accept"
+      },
+      "part_model": "door_panel_v1",
+      "scenario_id": "SC-016"
+    },
+    {
+      "condition": "defective",
+      "defect": {
+        "location": [
+          0.12,
+          0.05,
+          0.0
+        ],
+        "size_m": 0.002,
+        "type": "surface_scratch"
+      },
+      "description": "2 mm scratch",
+      "ground_truth": {
+        "defect_type": "surface_scratch",
+        "inspection_decision": "reject"
+      },
+      "part_model": "door_panel_v1",
+      "scenario_id": "SC-017",
+      "variation": {
+        "lighting": "nominal",
+        "pose_offset": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "schema_version": "1.0"
+}

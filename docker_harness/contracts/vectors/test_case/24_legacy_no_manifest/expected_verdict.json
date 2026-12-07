@@ -1,0 +1,108 @@
+{
+  "admission": "ACCEPTED",
+  "assertion": "PASS",
+  "checks": [
+    {
+      "actual": 0,
+      "metric": "collision_count",
+      "operator": "==",
+      "passed": true,
+      "source": "general",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "actual": 0,
+      "metric": "position_limit_violation_count",
+      "operator": "==",
+      "passed": true,
+      "source": "general",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "actual": 0.41,
+      "metric": "max_velocity_ratio",
+      "operator": "<=",
+      "passed": true,
+      "source": "general",
+      "threshold": 1.0,
+      "unit": "ratio"
+    },
+    {
+      "actual": 0.35,
+      "metric": "max_acceleration_ratio",
+      "operator": "<=",
+      "passed": true,
+      "source": "general",
+      "threshold": 1.0,
+      "unit": "ratio"
+    },
+    {
+      "actual": true,
+      "metric": "scene_clean",
+      "operator": "==",
+      "passed": true,
+      "source": "general",
+      "threshold": true,
+      "unit": "bool"
+    },
+    {
+      "actual": true,
+      "metric": "reset_ok",
+      "operator": "==",
+      "passed": true,
+      "source": "general",
+      "threshold": true,
+      "unit": "bool"
+    }
+  ],
+  "code_quality": null,
+  "contract_sha256": null,
+  "contradiction": false,
+  "engine_version": "2.6.0",
+  "evidence": [
+    "runs/R-20261121-0055/robot.mcap",
+    "runs/R-20261121-0055/metrics.json"
+  ],
+  "expected_outcome": null,
+  "fail_cause": null,
+  "finished_at": "2026-11-21T10:05:00+03:00",
+  "function": "test_legacy_pick_place",
+  "harness_image_digest": "sha256:5f7f17fdf27159f5a1b9652b563db038a7f05ab42a0195e774b157d3578f0bbf",
+  "inputs": {
+    "manifest_sha256": null,
+    "metrics_sha256": "0b061772be5509890e54a6d4a97980e3d2054cb5f9af9aa82f8037eb19e7146a",
+    "requirements_sha256": "6d370193fe25945db0ed45aa836fb9e4e463199ac8440bc27ed3f8f716fdda0b",
+    "run_meta_sha256": "a2f351a686d5289ddc463d7339629608a1baa59489beb79c79597ae5069a6647"
+  },
+  "junit_outcome": "passed",
+  "linked_requirements": [],
+  "manifest": false,
+  "mutant_id": null,
+  "reason": "no manifest: no requirement link, verdict not decided",
+  "requirement_versions": {},
+  "requirements": [],
+  "requirements_set_version": null,
+  "reset_status": "homed",
+  "robot_evaluation": "PASS",
+  "rule_set_version": "1.0",
+  "run_id": "R-20261121-0055",
+  "scenario_id": null,
+  "schema_version": "1.0",
+  "seeds": {
+    "gazebo": 7,
+    "ompl": 42
+  },
+  "submission_id": null,
+  "sut": null,
+  "sut_version": null,
+  "test_case_id": null,
+  "test_case_version": null,
+  "twin_config_sha256": null,
+  "twin_config_version": null,
+  "validity": "VALID",
+  "validity_reasons": [],
+  "verdict": null,
+  "verification_level": "twin"
+}

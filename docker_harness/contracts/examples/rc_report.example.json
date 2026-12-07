@@ -1,0 +1,12 @@
+{
+  "closed_defects": [
+    "D-2026-0007"
+  ],
+  "rc_id": "RC-1.2.0-1",
+  "run_ids": [
+    "R-20261123-0001"
+  ],
+  "schema_version": "1.0",
+  "sut_version": "1.2.0",
+  "twin_fidelity_sha256": null
+}

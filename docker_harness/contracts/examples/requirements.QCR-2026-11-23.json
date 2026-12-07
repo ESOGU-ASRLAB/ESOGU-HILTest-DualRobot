@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "requirements_set_version": "QCR-2026-11-23",
+  "sut_id": "IFARLAB-QC",
+  "requirements": [
+    {
+      "id": "QCR-001",
+      "version": "1.0",
+      "type": "non_functional",
+      "priority": "Z",
+      "text": "The reference motion REF_001 (home to intermediate_point, Pilz PTP, velocity scaling 0.1) shall complete within 20 seconds of simulation time. Duration requirements apply to deterministic (PTP) motions only.",
+      "acceptance": [
+        {"metric": "trajectory_duration_s", "operator": "<=", "threshold": 20, "unit": "s", "clock": "sim"}
+      ]
+    },
+    {
+      "id": "QCR-002",
+      "version": "1.0",
+      "type": "functional",
+      "priority": "Z",
+      "text": "The arm shall reach the goal of every reference motion (REF_001, REF_002, REF_004) within 0.01 rad in every joint.",
+      "expected_outcome": "reach",
+      "oracle": {"joint_tolerance_rad": 0.01},
+      "acceptance": []
+    }
+  ]
+}

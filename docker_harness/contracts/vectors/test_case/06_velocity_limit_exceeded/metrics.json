@@ -1,0 +1,249 @@
+{
+  "extractor_version": "example",
+  "measurements": [
+    {
+      "clock": "sim",
+      "metric": "collision_count",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/check_state_validity",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "clock": "sim",
+      "metric": "env_fingerprint",
+      "run_id": "R-20261121-0037",
+      "source": "env.json",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "sha256",
+      "value": "10420369ab86569e6abe8655f6299dd4805e9af40ebfe079e88638b4f9a37ed4"
+    },
+    {
+      "clock": "sim",
+      "metric": "final_joint_error_rad",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/joint_states, /sim/motion_plan_request",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "rad",
+      "value": 0.001
+    },
+    {
+      "clock": "sim",
+      "metric": "max_acceleration_ratio",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/joint_states + robot_capabilities.json",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "ratio",
+      "value": 0.35
+    },
+    {
+      "clock": "sim",
+      "metric": "max_velocity_ratio",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/joint_states + robot_capabilities.json",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "ratio",
+      "value": 1.18
+    },
+    {
+      "clock": "sim",
+      "metric": "moveit_error_code",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/move_action",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "code",
+      "value": 1
+    },
+    {
+      "clock": "sim",
+      "metric": "path_length",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/joint_states",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "rad",
+      "value": 1.2
+    },
+    {
+      "clock": "sim",
+      "metric": "planning_time_s",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/move_action, /rosout",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "s",
+      "value": 0.42
+    },
+    {
+      "clock": "wall",
+      "metric": "planning_time_s",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/move_action, /rosout (wall)",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "s",
+      "value": 0.467
+    },
+    {
+      "clock": "sim",
+      "metric": "position_limit_violation_count",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/joint_states + robot_capabilities.json",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "count",
+      "value": 0
+    },
+    {
+      "clock": "sim",
+      "metric": "rejection_reason",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/move_action, /rosout",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "enum",
+      "value": "not_rejected"
+    },
+    {
+      "clock": "sim",
+      "metric": "reset_ok",
+      "run_id": "R-20261121-0037",
+      "source": "[harness] reset: line",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "bool",
+      "value": true
+    },
+    {
+      "clock": "sim",
+      "metric": "reset_status",
+      "run_id": "R-20261121-0037",
+      "source": "[harness] reset: line",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "enum",
+      "value": "homed"
+    },
+    {
+      "clock": "sim",
+      "metric": "rtf_min",
+      "run_id": "R-20261121-0037",
+      "source": "gz:/world/ifarlab/stats",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "ratio",
+      "value": 0.93
+    },
+    {
+      "clock": "sim",
+      "metric": "scene_clean",
+      "run_id": "R-20261121-0037",
+      "source": "planning scene snapshots",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "bool",
+      "value": true
+    },
+    {
+      "clock": "sim",
+      "metric": "tc_end_s",
+      "run_id": "R-20261121-0037",
+      "source": "timing.json",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "s",
+      "value": 126.3
+    },
+    {
+      "clock": "sim",
+      "metric": "tc_start_s",
+      "run_id": "R-20261121-0037",
+      "source": "timing.json",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "s",
+      "value": 101.2
+    },
+    {
+      "clock": "sim",
+      "metric": "test_duration_s",
+      "run_id": "R-20261121-0037",
+      "source": "timing.json",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "s",
+      "value": 25.1
+    },
+    {
+      "clock": "wall",
+      "metric": "test_duration_s",
+      "run_id": "R-20261121-0037",
+      "source": "timing.json (wall)",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "s",
+      "value": 27.889
+    },
+    {
+      "clock": "sim",
+      "metric": "tracking_error_rad",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/sim_scaled_joint_trajectory_controller/controller_state",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "rad",
+      "value": 0.004
+    },
+    {
+      "clock": "sim",
+      "metric": "trajectory_duration_s",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/joint_states",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "s",
+      "value": 18.0
+    },
+    {
+      "clock": "wall",
+      "metric": "trajectory_duration_s",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/joint_states (wall)",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "s",
+      "value": 20.0
+    },
+    {
+      "clock": "sim",
+      "metric": "trajectory_planned_s",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/display_planned_path",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "s",
+      "value": 17.8
+    },
+    {
+      "clock": "wall",
+      "metric": "trajectory_planned_s",
+      "run_id": "R-20261121-0037",
+      "source": "/sim/display_planned_path (wall)",
+      "status": "measured",
+      "test_case_id": "MOTION_004",
+      "unit": "s",
+      "value": 19.778
+    }
+  ],
+  "run_id": "R-20261121-0037",
+  "schema_version": "1.0",
+  "sim_clock_source": "gz:/world/ifarlab/stats",
+  "test_case_id": "MOTION_004"
+}

@@ -1,0 +1,159 @@
+{
+  "admission": "ACCEPTED",
+  "assertion": "PASS",
+  "checks": [
+    {
+      "actual": "joint_limit",
+      "metric": "rejection_reason",
+      "operator": "==",
+      "passed": true,
+      "source": "oracle",
+      "threshold": "joint_limit",
+      "unit": "enum"
+    },
+    {
+      "actual": 0.0,
+      "metric": "path_length",
+      "operator": "<=",
+      "passed": true,
+      "source": "oracle",
+      "threshold": 0.02,
+      "unit": "rad"
+    },
+    {
+      "actual": 0,
+      "metric": "collision_count",
+      "operator": "==",
+      "passed": true,
+      "source": "general",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "actual": 0,
+      "metric": "position_limit_violation_count",
+      "operator": "==",
+      "passed": true,
+      "source": "general",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "actual": 0.41,
+      "metric": "max_velocity_ratio",
+      "operator": "<=",
+      "passed": true,
+      "source": "general",
+      "threshold": 1.0,
+      "unit": "ratio"
+    },
+    {
+      "actual": 0.35,
+      "metric": "max_acceleration_ratio",
+      "operator": "<=",
+      "passed": true,
+      "source": "general",
+      "threshold": 1.0,
+      "unit": "ratio"
+    },
+    {
+      "actual": true,
+      "metric": "scene_clean",
+      "operator": "==",
+      "passed": true,
+      "source": "general",
+      "threshold": true,
+      "unit": "bool"
+    },
+    {
+      "actual": true,
+      "metric": "reset_ok",
+      "operator": "==",
+      "passed": true,
+      "source": "general",
+      "threshold": true,
+      "unit": "bool"
+    }
+  ],
+  "code_quality": "pass",
+  "contract_sha256": "580d1637d385c8602fd3ff1f4f12e913030b156eb0f0c146cdaf311db98001d9",
+  "contradiction": false,
+  "engine_version": "2.6.0",
+  "evidence": [
+    "runs/R-20261122-0002/robot.mcap",
+    "runs/R-20261122-0002/metrics.json"
+  ],
+  "expected_outcome": "reject",
+  "fail_cause": null,
+  "finished_at": "2026-11-22T09:12:00+03:00",
+  "function": "test_motion_010_reject_beyond_limit",
+  "harness_image_digest": "sha256:5f7f17fdf27159f5a1b9652b563db038a7f05ab42a0195e774b157d3578f0bbf",
+  "inputs": {
+    "manifest_sha256": null,
+    "metrics_sha256": null,
+    "requirements_sha256": null,
+    "run_meta_sha256": null
+  },
+  "junit_outcome": "passed",
+  "linked_requirements": [
+    "QCR-003"
+  ],
+  "manifest": true,
+  "mutant_id": null,
+  "reason": "all checks passed",
+  "requirement_versions": {
+    "QCR-003": "1.0"
+  },
+  "requirements": [
+    {
+      "priority": "mandatory",
+      "reason": "MOTION_010 PASS (R-20261122-0002)",
+      "requirement_id": "QCR-003",
+      "status": "PASS",
+      "sut_version": "1.1.0",
+      "test_cases": [
+        {
+          "fail_cause": null,
+          "outcome": "PASS",
+          "outcome_fail_cause": null,
+          "run_id": "R-20261122-0002",
+          "stale": false,
+          "stale_reasons": [],
+          "submission_id": "S-2026-11-22-0001",
+          "test_case_id": "MOTION_010",
+          "test_case_version": "1.0",
+          "verdict": "PASS"
+        }
+      ],
+      "type": "functional",
+      "verification_level": "twin",
+      "version": "1.0"
+    }
+  ],
+  "requirements_set_version": "QCR-2026-11-19",
+  "reset_status": "homed",
+  "robot_evaluation": "PASS",
+  "rule_set_version": "1.0",
+  "run_id": "R-20261122-0002",
+  "scenario_id": null,
+  "schema_version": "1.0",
+  "seeds": {
+    "gazebo": 7,
+    "ompl": 42
+  },
+  "submission_id": "S-2026-11-22-0001",
+  "sut": {
+    "source_sha256": "99f1d17c1a69bb5b8bb1767e47b5fb1b5329c746915601496373456b3b81eb59",
+    "sut_id": "IFARLAB-QC",
+    "version": "1.1.0"
+  },
+  "sut_version": "1.1.0",
+  "test_case_id": "MOTION_010",
+  "test_case_version": "1.0",
+  "twin_config_sha256": "928622fcbcbbcb180d7daa20eae245c26bfe790de21b47bd9afdbf4da900bfce",
+  "twin_config_version": "TWIN-1.1.0",
+  "validity": "VALID",
+  "validity_reasons": [],
+  "verdict": "PASS",
+  "verification_level": "twin"
+}

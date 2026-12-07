@@ -1,0 +1,159 @@
+{
+  "engine_version": "2.6.0",
+  "mandatory_without_test_case": [
+    "QCR-012"
+  ],
+  "previous_sets": {
+    "QCR-2026-11-19": {
+      "runs": 1,
+      "test_cases": [
+        "MOTION_004"
+      ],
+      "verdicts": {
+        "FAIL": 1
+      }
+    }
+  },
+  "previous_sut_version": null,
+  "ratios": {
+    "acceptance_checked": 1,
+    "acceptance_coverage": 0.5,
+    "acceptance_total": 2,
+    "by_type": {
+      "functional": {
+        "acceptance_checked": 0,
+        "acceptance_coverage": 0.0,
+        "acceptance_total": 1,
+        "coverage": 0.666667,
+        "covered": 2,
+        "passed": 2,
+        "requirements_total": 3,
+        "verification": 0.666667
+      },
+      "non_functional": {
+        "acceptance_checked": 1,
+        "acceptance_coverage": 1.0,
+        "acceptance_total": 1,
+        "coverage": 1.0,
+        "covered": 1,
+        "passed": 1,
+        "requirements_total": 1,
+        "verification": 1.0
+      }
+    },
+    "coverage": 0.75,
+    "covered": 3,
+    "passed": 3,
+    "requirements_total": 4,
+    "verification": 0.75
+  },
+  "regressions": [],
+  "release_candidate_exit": {
+    "acceptance_coverage_100": false,
+    "blocking": [
+      "requirement coverage 3/4",
+      "acceptance criterion coverage 1/2",
+      "mandatory QCR-012 NOT_COVERED"
+    ],
+    "desired_not_pass": [],
+    "mandatory_all_pass": false,
+    "mandatory_not_pass": [
+      {
+        "requirement_id": "QCR-012",
+        "status": "NOT_COVERED"
+      }
+    ],
+    "met": false,
+    "requirement_coverage_100": false
+  },
+  "requirements": [
+    {
+      "priority": "mandatory",
+      "reason": "MOTION_004 PASS (R-20261121-0101)",
+      "requirement_id": "QCR-001",
+      "status": "PASS",
+      "sut_version": "1.0.0",
+      "test_cases": [
+        {
+          "fail_cause": null,
+          "outcome": "PASS",
+          "outcome_fail_cause": null,
+          "run_id": "R-20261121-0101",
+          "stale": false,
+          "stale_reasons": [],
+          "submission_id": "S-2026-11-21-0003",
+          "test_case_id": "MOTION_004",
+          "test_case_version": "1.0",
+          "verdict": "PASS"
+        }
+      ],
+      "type": "non_functional",
+      "verification_level": "twin",
+      "version": "1.0"
+    },
+    {
+      "priority": "mandatory",
+      "reason": "MOTION_004 PASS (R-20261121-0101)",
+      "requirement_id": "QCR-002",
+      "status": "PASS",
+      "sut_version": "1.0.0",
+      "test_cases": [
+        {
+          "fail_cause": null,
+          "outcome": "PASS",
+          "outcome_fail_cause": null,
+          "run_id": "R-20261121-0101",
+          "stale": false,
+          "stale_reasons": [],
+          "submission_id": "S-2026-11-21-0003",
+          "test_case_id": "MOTION_004",
+          "test_case_version": "1.0",
+          "verdict": "PASS"
+        }
+      ],
+      "type": "functional",
+      "verification_level": "twin",
+      "version": "1.0"
+    },
+    {
+      "priority": "mandatory",
+      "reason": "MOTION_010 PASS (R-20261121-0102)",
+      "requirement_id": "QCR-003",
+      "status": "PASS",
+      "sut_version": "1.0.0",
+      "test_cases": [
+        {
+          "fail_cause": null,
+          "outcome": "PASS",
+          "outcome_fail_cause": null,
+          "run_id": "R-20261121-0102",
+          "stale": false,
+          "stale_reasons": [],
+          "submission_id": "S-2026-11-21-0004",
+          "test_case_id": "MOTION_010",
+          "test_case_version": "1.0",
+          "verdict": "PASS"
+        }
+      ],
+      "type": "functional",
+      "verification_level": "twin",
+      "version": "1.0"
+    },
+    {
+      "priority": "mandatory",
+      "reason": "no test case run for SUT 1.0.0",
+      "requirement_id": "QCR-012",
+      "status": "NOT_COVERED",
+      "sut_version": "1.0.0",
+      "test_cases": [],
+      "type": "functional",
+      "verification_level": "twin",
+      "version": "1.0"
+    }
+  ],
+  "requirements_set_version": "QCR-2026-11-23",
+  "schema_version": "1.0",
+  "set_problems": [],
+  "sut_version": "1.0.0",
+  "verification_level": "twin"
+}

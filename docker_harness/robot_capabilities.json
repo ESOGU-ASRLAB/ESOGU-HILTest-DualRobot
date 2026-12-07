@@ -2,14 +2,15 @@
   "schema_version": "1.0",
   "meta": {
     "title": "IFARLAB UR10e (sim) capabilities for STLC Manager test generation",
-    "status": "DRAFT - requires manual approval (see approval block)",
+    "status": "APPROVED (2026-11-25) - see approval block; open questions Q1-Q5 stay open",
     "generated_at": "2026-09-29",
-    "generated_from": "static read of ros2-exec-harness:0.2.0 + IFARLAB config files + live param dump of the /sim stack (hil_test_whole_unified.launch.py digital_twin:=true use_fake_hardware:=true) taken 2026-09-29",
+    "updated_at": "2026-11-25",
+    "generated_from": "static read of ros2-exec-harness:0.2.0 + IFARLAB config files + live param dump of the /sim stack (hil_test_whole_unified.launch.py digital_twin:=true use_fake_hardware:=true) taken 2026-09-29; updated 2026-11-04: the persistent stack is now ifarlab_digital_twin.launch.py (simulation only: Gazebo + /sim controllers + /sim MoveIt, no real-robot or fake-hardware nodes). Its /sim side is copied from hil_test_whole_unified.launch.py; verified on 2026-11-04 with the same /sim nodes, the same 5 active controllers, harness reset, a motion script and STLC tests run through ros2-exec-harness:0.3.2",
     "approval": {
-      "approved": false,
-      "approved_by": null,
-      "approved_at": null,
-      "notes": null
+      "approved": true,
+      "approved_by": "[Cem Süha Yılmaz]",
+      "approved_at": "2026-11-25",
+      "notes": "Q1-Q5 (open_questions) stay open. Approved with the 25 November corrections: target_system.ros_domain (twin N = ROS_DOMAIN_ID 10+N, GZ_PARTITION twinN, N 1-16; domain 0 = real robot), timeouts.run_timeout_scope (600 s per test case, decision 10), exit_codes 3/64/65/130, workspace.reference_motions (IP2), pinned_sources re-hashed from the live system on 2026-11-25 (no change)."
     },
     "evidence_legend": {
       "code": "read from the Python source inside the image",
@@ -31,9 +32,12 @@
         "sim_ifarlab_moveit_config/config/whole_cell_sim.srdf": "637995e1a4129f37be6ff249ba7574003f02b34cf44f3ec31f19c797090d301c",
         "sim_ifarlab_moveit_config/config/moveit_controllers.yaml": "d4887646848e1c7c00ea04721817ec10176e76bb3405994453c2f6ad020024de",
         "sim_ifarlab_moveit_config/config/ompl_planning.yaml": "9f0ed0e5e983673f7969f7ad5d5be5fc00a777de091df9182134f0e5619c4f27",
-        "my_robot_cell_control/config/whole_cell_sim_controllers.yaml": "27bef7a159b2e9d8e95c34939a0f07557ec80d72afb5648364c3fcacf885f1fc"
+        "my_robot_cell_control/config/whole_cell_sim_controllers.yaml": "27bef7a159b2e9d8e95c34939a0f07557ec80d72afb5648364c3fcacf885f1fc",
+        "my_robot_cell_control/launch/ifarlab_digital_twin.launch.py": "2d156a5b8f80a8adbd17587baed1ede8693b9b3343ae6adb2386f363fba01f09"
       },
-      "rule": "If any hash no longer matches, this file is stale and must be regenerated and re-approved."
+      "rule": "If any hash no longer matches, this file is stale and must be regenerated and re-approved.",
+      "rehashed_at": "2026-11-25",
+      "rehash_note": "Recomputed on 2026-11-25 from the live system: image id by docker image inspect ros2-exec-harness:0.3.2; the four in-image files by sha256sum inside that image; the six workspace files in ~/colcon_ws/src, ~/colcon_ws/install and the SUT 1.2.0 install (all three identical). No hash changed."
     }
   },
   "execution_environment": {
@@ -60,15 +64,19 @@
       "per_test_env_var": "HARNESS_TEST_TIMEOUT",
       "run_seconds_default": 600,
       "run_env_var": "HARNESS_RUN_TIMEOUT",
-      "run_timeout_scope": "Total run time of the generated file (plain python3 or the whole pytest session, including collection/import). The pre-run snapshot and the post-run reset are outside it.",
+      "run_timeout_scope": "Per test case (decision 10): every test case is a run of its own (own twin, own container, own run_id), so the 600 s limit applies to ONE test case: its pytest session (one selected test function, including collection/import). The pre-run snapshot and the post-run reset are outside it.",
       "on_run_timeout": "SIGINT, then SIGTERM 30 s later, then SIGKILL 10 s after that; container exits 124; the post-run reset still runs."
     },
     "exit_codes": {
       "0": "all tests passed",
       "1": "at least one test failed",
       "2": "collection/import error",
+      "3": "infrastructure: the run never started (no free/healthy twin, pre-run check failed); the test did not run - INCONCLUSIVE",
       "5": "no tests collected",
-      "124": "run time limit (HARNESS_RUN_TIMEOUT, default 600 s) exceeded"
+      "64": "infrastructure: bad call of the harness (usage error); the test did not run - INCONCLUSIVE",
+      "65": "REJECTED at admission (manifest, code_sha256, file name, requirements, oracle, SUT, contract ...): nothing runs; <submission_id>__REJECTED.result.tar is returned",
+      "124": "run time limit (HARNESS_RUN_TIMEOUT, default 600 s) exceeded",
+      "130": "interrupted by the operator (SIGINT); the post-run reset still runs"
     },
     "filesystem": "Generated file is mounted read-only as /harness_ws/generated_script.py. Working dir is /harness_ws. Do not write reports/files (no --html, no open(...,'w') outside /tmp).",
     "network": "Host network; only ROS 2 DDS traffic to the persistent stack is meaningful. No internet access assumed.",
@@ -82,6 +90,8 @@
     "evidence": "config (live /sim param dump) + code (robots/ur.py)",
     "robot": "Universal Robots UR10e mounted on a 1-axis linear rail (prismatic joint) - 7 DOF total, simulated in Gazebo Harmonic",
     "ros_namespace": "/sim",
+    "only_sim_interfaces_exist": "Only /sim topics, services and actions exist (plus Gazebo bridge infrastructure). There are no non-namespaced robot interfaces: no real or fake-hardware move_group, controller_manager, joint_states or compute_fk/compute_ik. Generated code must use /sim only.",
+    "ros_domain": "Twin N (N = 1..16) runs with ROS_DOMAIN_ID = 10+N (domains 11..26) and GZ_PARTITION = twinN; the harness container of a run on twin N gets the same values from IFARLAB. Domain 0 is the REAL robot and is never used by a twin or a test run. Generated code must not set or change ROS_DOMAIN_ID or GZ_PARTITION.",
     "moveit_config_package": "sim_ifarlab_moveit_config (use_gripper:=false, use_vacuum_gripper:=false)",
     "planning_group": "sim_ur10e",
     "planning_frame": "world",
@@ -111,7 +121,7 @@
     },
     "end_effector_tooling": "NONE in this configuration: no gripper, no vacuum. A SICK camera and a cable channel are mounted as fixed links on the flange (collision only, no API).",
     "other_robots_in_same_scene": "Kawasaki RS005L on an AGV (group sim_kawasaki) shares the /sim planning scene. It is an obstacle for the UR10e; it is NOT controllable through the allowed API.",
-    "persistent_stack_required": "ros2 launch my_robot_cell_control hil_test_whole_unified.launch.py digital_twin:=true use_fake_hardware:=true must be running on IFARLAB; if it is not, every motion call warns 'not yet available' and returns without moving."
+    "persistent_stack_required": "ros2 launch my_robot_cell_control ifarlab_digital_twin.launch.py must be running on IFARLAB (it starts only the simulation: Gazebo, the /sim controllers and the /sim move_group). If it is not running, every motion call warns 'not yet available' and returns without moving."
   },
   "api": {
     "principle": "Closed world. Only the imports, classes, methods and attributes listed here exist. Anything not listed must be treated as nonexistent.",
@@ -311,7 +321,7 @@
         "configuration"
       ],
       "exists_but_do_not_use": {
-        "moveit2.compute_fk / compute_ik / *_async": "Calls the NON-namespaced /compute_fk and /compute_ik, i.e. the other (real/fake-hardware) move_group with different joint names. Measured: 'Service compute_fk is not yet available' from the container.",
+        "moveit2.compute_fk / compute_ik / *_async": "Calls the NON-namespaced /compute_fk and /compute_ik. ifarlab_digital_twin.launch.py starts no non-namespaced move_group, so these services never appear and the calls fail ('Service compute_fk is not yet available'). Under the old hil_test_whole_unified stack they reached the fake-hardware move_group with different joint names.",
         "pymoveit2_sim.MoveIt2Gripper / GripperInterface / GripperCommand": "No gripper in this configuration (use_gripper:=false).",
         "pymoveit2_sim.MoveIt2Servo": "No servo_node is running.",
         "pymoveit2_real / pymoveit2_kawasaki_real": "Drive REAL hardware. Never import in STLC tests.",
@@ -789,6 +799,134 @@
     "verified_cartesian_poses": {
       "status": "none yet",
       "note": "Pose-based targets used in examples ([-1.0, 1.0, 1.55], [-0.5, 1.65, 1.55], ...) ran in July demos but were not re-measured on the current cell; see open_questions."
+    },
+    "reference_motions": {
+      "evidence": "measured 2026-11-23 (IP2: IFARLAB_IP2_RAPOR.md section 2.3, studies/ip2_motion/ref_motions.py) through the full harness pipeline; REF_001 also 16/16 on 16 parallel twins (17.24-17.26 s) and in 19 golden runs on 2026-11-25 (17.24-17.25 s)",
+      "start": "every reference motion starts at home_joints (the harness reset puts the arm there)",
+      "durations_clock": "sim (trajectory_duration_s, Gazebo /world/ifarlab/stats)",
+      "motions": {
+        "REF_001": {
+          "path": "home_joints -> intermediate_point",
+          "segments": [
+            {
+              "target": "intermediate_point",
+              "joints": [
+                1.0,
+                0.59987,
+                -0.96761,
+                -2.13105,
+                -0.04136,
+                1.06448,
+                0.0
+              ],
+              "pipeline_id": "pilz_industrial_motion_planner",
+              "planner_id": "PTP",
+              "max_velocity": 0.1,
+              "max_acceleration": 0.5
+            }
+          ],
+          "measured_trajectory_duration_s": [
+            17.24,
+            17.24,
+            17.24
+          ],
+          "result": "3/3 PASS; deterministic (sd 0); golden-run reference GOLD-1 = 17.25 s +-1 %"
+        },
+        "REF_002": {
+          "path": "home_joints -> intermediate_point -> pose3_joints_left",
+          "segments": [
+            {
+              "target": "intermediate_point",
+              "joints": [
+                1.0,
+                0.59987,
+                -0.96761,
+                -2.13105,
+                -0.04136,
+                1.06448,
+                0.0
+              ],
+              "pipeline_id": "pilz_industrial_motion_planner",
+              "planner_id": "PTP",
+              "max_velocity": 0.3,
+              "max_acceleration": 0.5
+            },
+            {
+              "target": "pose3_joints_left",
+              "joints": [
+                1.0,
+                0.60319,
+                -2.05478,
+                -0.9334,
+                -0.22846,
+                0.96028,
+                1.5708
+              ],
+              "pipeline_id": "ompl",
+              "planner_id": "RRTConnectkConfigDefault",
+              "max_velocity": 0.1,
+              "max_acceleration": 0.5,
+              "allowed_planning_time_s": 3.0,
+              "num_planning_attempts": 10
+            }
+          ],
+          "measured_trajectory_duration_s": [
+            13.24,
+            13.25,
+            14.53
+          ],
+          "result": "3/3 PASS; OMPL: duration varies (cv 5.4 %); MoveIt may reject an OMPL path as INVALID_MOTION_PLAN (seen once on 2026-11-24, R-20261124-0002)"
+        },
+        "REF_004": {
+          "path": "home_joints -> intermediate_point -> vr_middle",
+          "segments": [
+            {
+              "target": "intermediate_point",
+              "joints": [
+                1.0,
+                0.59987,
+                -0.96761,
+                -2.13105,
+                -0.04136,
+                1.06448,
+                0.0
+              ],
+              "pipeline_id": "pilz_industrial_motion_planner",
+              "planner_id": "PTP",
+              "max_velocity": 0.3,
+              "max_acceleration": 0.5
+            },
+            {
+              "target": "vr_middle",
+              "joints": [
+                1.9,
+                -0.26861,
+                -2.04465,
+                -1.44566,
+                0.35221,
+                1.9333,
+                1.5708
+              ],
+              "pipeline_id": "ompl",
+              "planner_id": "RRTConnectkConfigDefault",
+              "max_velocity": 0.1,
+              "max_acceleration": 0.5,
+              "allowed_planning_time_s": 3.0,
+              "num_planning_attempts": 10
+            }
+          ],
+          "measured_trajectory_duration_s": [
+            17.35,
+            18.42,
+            18.86
+          ],
+          "result": "3/3 PASS; OMPL: duration varies (cv 4.3 %)"
+        }
+      },
+      "warnings": {
+        "pose2_joints_left": "NOT reliably planned directly from home_joints (OMPL plans valid 6-9/10 and partly in collision with the chassis/table; 2026-11-23 planning study). Go through intermediate_point first. Note: even via intermediate_point the full-pipeline motion failed 3/3 on 2026-11-23 (one collision, one plan rejection, one reset failure), so it is not a reference motion.",
+        "direct_from_home": "Direct OMPL plans from home are valid only 40-100 % of the time and direct PTP paths from home are in collision except to intermediate_point: plan via intermediate_point."
+      }
     }
   },
   "test_generation_rules": [

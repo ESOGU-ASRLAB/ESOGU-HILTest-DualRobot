@@ -1,0 +1,27 @@
+{
+  "base_version": {
+    "source_sha256": "96f70d2c9ca95ee7078babb9f585af7642b8d9130cd829f7b53af7ab8cf57612",
+    "sut_id": "IFARLAB-QC",
+    "version": "1.2.0"
+  },
+  "description": "default acceleration scaling halved",
+  "diff": {
+    "format": "unified",
+    "sha256": "832f954923fa36f18f21e1d97ec6325de353dd917b1a1728840d76650e5dca7e",
+    "text": "--- a/sim_ifarlab_moveit_config/config/joint_limits.yaml\n+++ b/sim_ifarlab_moveit_config/config/joint_limits.yaml\n@@ -1,3 +1,3 @@\n default_velocity_scaling_factor: 0.1\n-default_acceleration_scaling_factor: 0.1\n+default_acceleration_scaling_factor: 0.05\n joint_limits:\n"
+  },
+  "mutant_id": "M-2026-0007",
+  "mutation_type": "config_parameter",
+  "requested_at": "2026-11-24T10:00:00+03:00",
+  "requested_by": "STLC Manager (example)",
+  "schema_version": "1.0",
+  "selection": {
+    "method": "random sample of config_parameter mutants",
+    "population": 40,
+    "seed": 20261124
+  },
+  "test_case_ids": [
+    "REF_001",
+    "REF_002"
+  ]
+}

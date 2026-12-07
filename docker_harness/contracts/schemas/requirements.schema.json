@@ -1,0 +1,160 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/requirements.schema.json",
+  "title": "requirements.json (QCR list; IFARLAB QC team)",
+  "description": "The SUT requirements. The whole list is the denominator of coverage. acceptance.metric is always a metrics.json key. Functional requirements also carry the oracle (expected_outcome, expected_reason, tolerances); manifests must copy them unchanged (decision 20). schema_version is optional here because the design document's example omits it; when present it must be 1.0. priority (design section 3, 2026-11-24) is required and has no default: mandatory (task definition Z) | desired (I); a QCR without it is invalid. Every mandatory QCR needs a test case (GEN-01); every mandatory QCR PASS is part of the release candidate exit criterion (REL-01); desired QCRs are reported and never block. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "requirements_set_version",
+    "requirements"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "requirements_set_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "sut_id": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$"
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "type",
+          "priority",
+          "text",
+          "acceptance"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^QCR-[0-9]{3}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+\\.[0-9]+$"
+          },
+          "type": {
+            "enum": [
+              "functional",
+              "non_functional"
+            ]
+          },
+          "priority": {
+            "enum": [
+              "mandatory",
+              "desired"
+            ],
+            "description": "mandatory = Z, desired = I (task definition); required, no default. A priority change raises the QCR version."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "acceptance": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "metric",
+                "operator",
+                "threshold",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+                },
+                "operator": {
+                  "enum": [
+                    "==",
+                    "!=",
+                    "<",
+                    "<=",
+                    ">",
+                    ">="
+                  ]
+                },
+                "threshold": {
+                  "type": [
+                    "number",
+                    "string",
+                    "boolean"
+                  ]
+                },
+                "unit": {
+                  "enum": [
+                    "s",
+                    "rad",
+                    "m",
+                    "ratio",
+                    "count",
+                    "bool",
+                    "enum",
+                    "code",
+                    "sha256"
+                  ]
+                },
+                "clock": {
+                  "enum": [
+                    "sim",
+                    "wall"
+                  ],
+                  "description": "Only for unit s; default sim (decision 16)."
+                }
+              }
+            }
+          },
+          "expected_outcome": {
+            "enum": [
+              "reach",
+              "reject",
+              "accept"
+            ]
+          },
+          "expected_reason": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "description": "e.g. joint_limit, planning_timeout, surface_scratch"
+          },
+          "oracle": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "joint_tolerance_rad": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "rail_tolerance_m": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "dependencies": {
+          "expected_reason": [
+            "expected_outcome"
+          ],
+          "oracle": [
+            "expected_outcome"
+          ]
+        }
+      }
+    }
+  }
+}

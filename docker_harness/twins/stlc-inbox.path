@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch the stlc submission inbox (INT-04): a complete submission starts the run dispatcher
+
+[Path]
+PathExistsGlob=/var/lib/stlc/inbox/incoming/*.ready
+TriggerLimitIntervalSec=10
+TriggerLimitBurst=20
+
+[Install]
+WantedBy=default.target

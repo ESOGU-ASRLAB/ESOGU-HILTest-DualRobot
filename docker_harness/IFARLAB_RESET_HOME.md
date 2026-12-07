@@ -989,7 +989,7 @@ STLC tarafında ayrıca:
 
 - **Süre:** Her test artık reset kadar uzun sürüyor. Robot zaten home'daysa birkaç saniye (DDS keşfi + durma kontrolü), MoveIt ile dönüşte hızın 0.1 olması nedeniyle onlarca saniye. STLC'nin SSH çağrısında zaman aşımı yok (0.2); en kötü durumda bir koşu ~15 dk sürer. Gerekirse `MOVEIT_SCALING` artırılabilir.
 - **Home toleransı:** Gazebo'daki durağan hata 0.02 rad / 1 cm'den büyükse robot hep "home'da değil" görünür ve her testten sonra gereksiz bir MoveIt hareketi yapılır. 4.3a'daki `max_err_rad` değerine bakıp gerekirse `HARNESS_HOME_TOL_*` ile ayarla.
-- **Kademe 4 (Gazebo reset):** Yapılmadı. Kademe 3'ün bulamadığı durumlar sık görülürse incelenmeli: robotun spawn pozu (ros2_control `initial_positions`) home ile aynı mı, `/world/cem/control` servisi container'dan (gz araçları olmadan) nasıl çağrılabilir?
+- **Kademe 4 (Gazebo reset):** Yapılmadı. Kademe 3'ün bulamadığı durumlar sık görülürse incelenmeli: robotun spawn pozu (ros2_control `initial_positions`) home ile aynı mı, `/world/ifarlab/control` servisi container'dan (gz araçları olmadan) nasıl çağrılabilir?
 - **Kawasaki:** Reset yalnızca UR'yi (`sim_ur10e` grubu) home'a götürüyor. JTC iptali de yalnızca UR controller'ına yapılıyor. Kawasaki controller'ına dokunulmuyor.
 - **`docker kill` / SIGKILL:** Bu durumda reset çalışmaz. Gerekirse host'ta `docker events --filter event=die` dinleyen küçük bir yedek servis eklenebilir.
 - **Gazebo'da fiziksel takılma:** Robot Gazebo'da bir yüzeye fiziksel olarak dayanıyor ama MoveIt onu çarpışmada görmüyorsa (MoveIt ve Gazebo çarpışma modelleri farklıysa), Kademe 3 devreye girmez ve MoveIt planı fiziksel olarak takılabilir. Böyle bir durum görülürse log satırı ve bir ekran görüntüsüyle bildir.

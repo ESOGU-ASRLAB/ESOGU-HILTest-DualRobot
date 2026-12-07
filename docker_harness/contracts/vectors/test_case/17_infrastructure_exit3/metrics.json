@@ -1,0 +1,29 @@
+{
+  "extractor_version": "example",
+  "measurements": [
+    {
+      "clock": "sim",
+      "metric": "collision_count",
+      "run_id": "R-20261121-0048",
+      "source": "/sim/check_state_validity",
+      "status": "unavailable",
+      "test_case_id": "MOTION_004",
+      "unit": "count",
+      "value": null
+    },
+    {
+      "clock": "sim",
+      "metric": "rtf_min",
+      "run_id": "R-20261121-0048",
+      "source": "gz:/world/ifarlab/stats",
+      "status": "unavailable",
+      "test_case_id": "MOTION_004",
+      "unit": "ratio",
+      "value": null
+    }
+  ],
+  "run_id": "R-20261121-0048",
+  "schema_version": "1.0",
+  "sim_clock_source": "gz:/world/ifarlab/stats",
+  "test_case_id": "MOTION_004"
+}

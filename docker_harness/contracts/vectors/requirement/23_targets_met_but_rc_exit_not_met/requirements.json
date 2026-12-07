@@ -1,0 +1,109 @@
+{
+  "requirements": [
+    {
+      "acceptance": [],
+      "expected_outcome": "reach",
+      "id": "QCR-002",
+      "oracle": {
+        "joint_tolerance_rad": 0.01
+      },
+      "priority": "mandatory",
+      "text": "The arm shall reach every verified inspection pose within 0.01 rad.",
+      "type": "functional",
+      "version": "1.0"
+    },
+    {
+      "acceptance": [],
+      "expected_outcome": "reject",
+      "expected_reason": "joint_limit",
+      "id": "QCR-003",
+      "priority": "mandatory",
+      "text": "The software shall reject a joint target outside the joint limits without moving the arm.",
+      "type": "functional",
+      "version": "1.0"
+    },
+    {
+      "acceptance": [
+        {
+          "clock": "sim",
+          "metric": "trajectory_duration_s",
+          "operator": "<=",
+          "threshold": 20,
+          "unit": "s"
+        }
+      ],
+      "id": "QCR-101",
+      "priority": "mandatory",
+      "text": "REF motion within 20 s (sim).",
+      "type": "non_functional",
+      "version": "1.0"
+    },
+    {
+      "acceptance": [
+        {
+          "clock": "sim",
+          "metric": "trajectory_duration_s",
+          "operator": "<=",
+          "threshold": 25,
+          "unit": "s"
+        }
+      ],
+      "id": "QCR-102",
+      "priority": "mandatory",
+      "text": "REF motion within 25 s (sim).",
+      "type": "non_functional",
+      "version": "1.0"
+    },
+    {
+      "acceptance": [
+        {
+          "clock": "sim",
+          "metric": "trajectory_duration_s",
+          "operator": "<=",
+          "threshold": 30,
+          "unit": "s"
+        }
+      ],
+      "id": "QCR-103",
+      "priority": "mandatory",
+      "text": "REF motion within 30 s (sim).",
+      "type": "non_functional",
+      "version": "1.0"
+    },
+    {
+      "acceptance": [
+        {
+          "clock": "sim",
+          "metric": "trajectory_duration_s",
+          "operator": "<=",
+          "threshold": 40,
+          "unit": "s"
+        }
+      ],
+      "id": "QCR-104",
+      "priority": "mandatory",
+      "text": "REF motion within 40 s (sim).",
+      "type": "non_functional",
+      "version": "1.0"
+    },
+    {
+      "acceptance": [
+        {
+          "clock": "sim",
+          "metric": "trajectory_duration_s",
+          "operator": "<=",
+          "threshold": 15,
+          "unit": "s"
+        }
+      ],
+      "id": "QCR-105",
+      "priority": "desired",
+      "text": "Desired: within 15 s (sim).",
+      "type": "non_functional",
+      "version": "1.0"
+    }
+  ],
+  "requirements_set_version": "QCR-2026-11-19",
+  "schema_version": "1.0",
+  "sut_id": "IFARLAB-QC"
+}

@@ -9,6 +9,27 @@ import os
 import re
 import struct
 import sys
+
+# ------------------------------------------------------------------------------
+# Launch mode. Default "real" (user decision 2026-11-30): every tab, as before 25 Nov;
+# this publishes and subscribes on ROS domain 0 (the real robot).
+#     python3 app.py                     every tab
+#     python3 app.py --stlc              (or DASHBOARD_MODE=stlc) only the STLC Manager
+#                                        Digital Twin and Traceability tabs; nothing on
+#                                        domain 0: no publisher, subscriber, camera, scenario.
+# --real-robot is still accepted (= the default) and wins over DASHBOARD_MODE.
+# In stlc mode this process is moved off domain 0 BEFORE anything can import rclpy
+# (ROS_DOMAIN_ID 99, localhost only), so even an accidental ROS participant could
+# never join the real robot's domain. The STLC tabs use gz-transport partitions
+# twinN and files only; they create no ROS participant at all.
+# ------------------------------------------------------------------------------
+DASHBOARD_MODE = "stlc" if ("--stlc" in sys.argv or
+                            (os.environ.get("DASHBOARD_MODE", "").lower() == "stlc" and
+                             "--real-robot" not in sys.argv)) else "real"
+if DASHBOARD_MODE == "stlc":
+    os.environ["ROS_DOMAIN_ID"] = os.environ.get("DASHBOARD_STLC_ROS_DOMAIN_ID", "99")
+    os.environ["ROS_LOCALHOST_ONLY"] = "1"
+STLC_MODE_PATHS = ("/static/", "/api/stlc/", "/api/trace/", "/stream/twin_camera", "/figures/")
 import shlex
 import signal
 import subprocess
@@ -82,6 +103,9 @@ def _bootstrap_workspace_env():
 _bootstrap_workspace_env()
 
 import free_move
+from conveyor import conveyor
+import stlc_twins
+import stlc_trace_ui
 
 # ==============================================================================
 # Flask App Setup
@@ -91,6 +115,26 @@ app = Flask(__name__,
             static_folder="static")
 app.config["SECRET_KEY"] = "esogu-robotics-lab-2026"
 socketio = SocketIO(app, cors_allowed_origins="*", async_mode="threading")
+
+@app.before_request
+def _stlc_mode_guard():
+    """stlc mode: every real-robot endpoint (scenarios, ES, camera, health, Free Move ...)
+    is refused; only the page, the static files and the STLC / Traceability APIs answer."""
+    if DASHBOARD_MODE != "stlc":
+        return None
+    path = request.path
+    if path == "/" or path.startswith(STLC_MODE_PATHS):
+        return None
+    if path.startswith("/socket.io"):
+        return Response("socket.io is off in stlc mode", status=403)
+    return jsonify({"error": "real-robot endpoint disabled: dashboard started in stlc mode "
+                             "(start without --stlc for the real-robot tabs)"}), 404
+
+
+# STLC Manager Digital Twin tab: /api/stlc/*, /stream/twin_camera
+app.register_blueprint(stlc_twins.bp)
+# Traceability tab: /api/trace/* (read-only views of docker_harness/stlc_trace)
+app.register_blueprint(stlc_trace_ui.bp)
 
 # ==============================================================================
 # Global State
@@ -342,7 +386,7 @@ class ScenarioManager:
             # Stamped onto every document the ROS2 → Kafka bridge forwards.
             "use_case": "MULTIROBOT_INSPECTION",
             "hil_params": "",
-            "scenario_cmd": "ros2 launch multirobot_viewpoint_planner multirobot_inspection.launch.py",
+            "scenario_cmd": "ros2 launch multirobot_viewpoint_planner multirobot_inspection.launch.py only_ur:=true",
             # use_fake_hardware açıkken only_sim:=true, gerçek robot bağlıyken only_sim:=false
             "sim_flag": "only_sim",
             # multirobot_inspection.launch.py also starts multirobot_viewpoint_visualizer,
@@ -558,6 +602,11 @@ class ScenarioManager:
         if process is None or process.poll() is not None:
             return
 
+        # The UR driver lives in HIL and its exit leaves the outputs as they are:
+        # the belt has to be stopped while set_io can still be reached.
+        if name == "HIL":
+            conveyor.stop_before_driver_exit()
+
         self._emit_log("SYSTEM", f"🛑 Stopping {name} (SIGINT)...")
 
         try:
@@ -646,6 +695,8 @@ class ScenarioManager:
 
     def stop_all(self):
         """Emergency stop: kill everything."""
+        # Before self._lock: a HIL bring-up may be holding it for a minute.
+        conveyor.stop_before_driver_exit()
         with self._lock:
             self._emit_log("SYSTEM", "🚨 EMERGENCY STOP — Terminating all processes!")
 
@@ -1028,6 +1079,8 @@ class ScenarioManager:
                 return
             self._emit_log("SYSTEM", "🛑 Disabling Free Move...")
 
+        # Before the arms: joining their threads can take several seconds.
+        conveyor.stop_before_driver_exit()
         free_move.manager.stop()
 
         with self._lock:
@@ -1910,7 +1963,7 @@ def check_ros2_health():
 
 @app.route("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", dashboard_mode=DASHBOARD_MODE)
 
 @app.route("/figures/<path:filename>")
 def serve_figures(filename):
@@ -3887,6 +3940,8 @@ def es_export():
 
 @socketio.on("connect")
 def handle_connect():
+    if DASHBOARD_MODE == "stlc":
+        return False                    # no real-robot socket events in stlc mode
     emit("status_update", scenario_mgr.get_status())
 
 @socketio.on("start_scenario")
@@ -3922,6 +3977,23 @@ def handle_set_data_acquisition(data):
 def handle_stop_all():
     thread = threading.Thread(target=scenario_mgr.stop_all, daemon=True)
     thread.start()
+
+# --- Conveyor (UR DOUT2 + AO0) ---------------------------------------------- #
+# Own threads: each command waits for its confirmation on io_states.
+
+@socketio.on("conveyor_start")
+def handle_conveyor_start(data):
+    volts = data.get("volts") if isinstance(data, dict) else None
+    threading.Thread(target=conveyor.start, args=(volts,), daemon=True).start()
+
+@socketio.on("conveyor_speed")
+def handle_conveyor_speed(data):
+    volts = data.get("volts") if isinstance(data, dict) else None
+    threading.Thread(target=conveyor.set_speed, args=(volts,), daemon=True).start()
+
+@socketio.on("conveyor_stop")
+def handle_conveyor_stop():
+    threading.Thread(target=conveyor.stop, daemon=True).start()
 
 @socketio.on("request_health")
 def handle_health_check():
@@ -4118,12 +4190,44 @@ def handle_freemove_set_padding(data):
 # Main Entry Point
 # ==============================================================================
 
+def _preload_ros():
+    """Import rclpy once, in the main thread, before any collector thread starts.
+
+    Several threads importing rclpy for the first time at the same moment hit
+    "partially initialized module 'rclpy.impl.implementation_singleton'", and
+    whichever loses stays disabled for the whole session.
+    """
+    try:
+        import rclpy                                            # noqa: F401
+        import rclpy.context, rclpy.executors, rclpy.node, rclpy.qos   # noqa: F401,E401
+        import sensor_msgs.msg, std_msgs.msg                    # noqa: F401,E401
+        import ur_msgs.msg, ur_msgs.srv                         # noqa: F401,E401
+    except Exception as e:
+        print(f"[ROS2] preload failed: {e}")
+
+
 def main():
     print("=" * 60)
     print("  Robotic Testbed as a Service")
     print("  ESOGÜ - IFARLAB — Control Dashboard")
     print("  http://localhost:8080")
+    print("  mode: %s" % ("all tabs, including the real robot (ROS domain 0)" if DASHBOARD_MODE == "real" else
+                         "stlc (STLC + Traceability only; nothing on ROS domain 0)"))
     print("=" * 60)
+
+    if DASHBOARD_MODE == "stlc":
+        stlc_twins.start()              # gz-transport partitions twinN + files only
+        try:
+            port = int(os.environ.get("DASHBOARD_PORT", "8080"))
+            socketio.run(app, host="0.0.0.0", port=port, debug=False, allow_unsafe_werkzeug=True)
+        except KeyboardInterrupt:
+            print("\nShutting down...")
+        finally:
+            stlc_twins.shutdown()
+        return
+
+    # Must come before every thread below that uses rclpy (never in stlc mode).
+    _preload_ros()
 
     # Start camera streamers
     camera_streamer.start_gazebo_stream()
@@ -4138,6 +4242,15 @@ def main():
     # Start the use-case broadcaster (tags everything the Kafka bridge collects)
     use_case_pub.start()
 
+    # Conveyor card (real belt, via the UR control box)
+    conveyor.start_node(
+        socketio.emit,
+        lambda m: scenario_mgr._emit_log("CONVEYOR", m),
+        lambda: scenario_mgr.use_fake_hardware and scenario_mgr.hil_process is not None)
+
+    # STLC Manager Digital Twin tab: twin pool status monitor
+    stlc_twins.start()
+
     try:
         port = int(os.environ.get("DASHBOARD_PORT", "8080"))
         socketio.run(app, host="0.0.0.0", port=port, debug=False,
@@ -4145,10 +4258,12 @@ def main():
     except KeyboardInterrupt:
         print("\nShutting down...")
     finally:
+        conveyor.shutdown()             # first: needs the UR driver alive
         camera_streamer.stop()
         joint_collector.stop()
         scenario_mgr.stop_all()
         use_case_pub.stop()
+        stlc_twins.shutdown()
 
 
 if __name__ == "__main__":

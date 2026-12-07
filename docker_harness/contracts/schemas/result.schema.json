@@ -1,0 +1,407 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/result.schema.json",
+  "title": "result.json (inside the result package; IFARLAB -> ASRLab)",
+  "description": "Result of one run (kind result) or of a rejected submission (kind rejected). files lists the sha256 of every other file in the package; ASRLab verifies them before import and imports a run_id only once. robot.mcap stays at IFARLAB; evidence[] gives its path and sha256. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "kind",
+    "package",
+    "submission_id",
+    "admission",
+    "files"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "kind": {
+      "enum": [
+        "result",
+        "rejected"
+      ]
+    },
+    "package": {
+      "type": "string",
+      "pattern": "^S-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}__(R-[0-9]{8}-[0-9]{4}|REJECTED)\\.result\\.tar$"
+    },
+    "submission_id": {
+      "type": "string",
+      "pattern": "^S-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "admission": {
+      "enum": [
+        "ACCEPTED",
+        "REJECTED"
+      ]
+    },
+    "rejection": {
+      "type": "object",
+      "required": [
+        "reasons",
+        "checks"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reasons": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "check",
+              "passed"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "check": {
+                "type": "string"
+              },
+              "passed": {
+                "type": "boolean"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "code_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "checked_at": {
+          "type": "string",
+          "minLength": 10,
+          "description": "ISO-8601 with offset"
+        }
+      }
+    },
+    "rule_set_version": {
+      "type": "string"
+    },
+    "test_case": {
+      "type": "object"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "requirement_id",
+          "version",
+          "status",
+          "reason",
+          "test_cases"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "requirement_id": {
+            "type": "string",
+            "pattern": "^QCR-[0-9]{3}$"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_VERIFIED",
+              "NOT_COVERED",
+              "STALE"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "mandatory",
+              "desired",
+              null
+            ],
+            "description": "copied from requirements.json"
+          },
+          "type": {
+            "enum": [
+              "functional",
+              "non_functional",
+              null
+            ],
+            "description": "copied from requirements.json"
+          },
+          "sut_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verification_level": {
+            "enum": [
+              "twin",
+              "hil",
+              "physical"
+            ]
+          },
+          "test_cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "test_case_id",
+                "run_id",
+                "verdict",
+                "fail_cause",
+                "outcome",
+                "outcome_fail_cause",
+                "stale"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "test_case_id": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9]*_[0-9]{3}$"
+                },
+                "test_case_version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "run_id": {
+                  "type": "string",
+                  "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+                },
+                "submission_id": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^S-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "verdict": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "INCONCLUSIVE"
+                  ]
+                },
+                "fail_cause": {
+                  "enum": [
+                    "sut",
+                    "test_artifact",
+                    "infrastructure",
+                    null
+                  ]
+                },
+                "stale": {
+                  "type": "boolean"
+                },
+                "outcome": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "INCONCLUSIVE"
+                  ],
+                  "description": "this requirement's outcome in the run: its own acceptance criteria and the shared checks (code quality, general rules, reset, oracle, assertion)"
+                },
+                "outcome_fail_cause": {
+                  "enum": [
+                    "sut",
+                    "test_artifact",
+                    "infrastructure",
+                    null
+                  ]
+                },
+                "stale_reasons": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sut": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "sut_id",
+        "version",
+        "source_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sut_id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "twin_config_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verification_level": {
+      "enum": [
+        "twin",
+        "hil",
+        "physical"
+      ]
+    },
+    "run": {
+      "type": "object"
+    },
+    "generation": {
+      "type": "object"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "sha256"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "sha256",
+          "in_package"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer"
+          },
+          "in_package": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "rejected"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "rejection"
+        ],
+        "properties": {
+          "admission": {
+            "const": "REJECTED"
+          },
+          "run_id": {
+            "type": "null"
+          },
+          "package": {
+            "pattern": "__REJECTED\\.result\\.tar$"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "result"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "run_id",
+          "rule_set_version",
+          "test_case",
+          "requirements",
+          "sut",
+          "twin_config_sha256",
+          "verification_level",
+          "run",
+          "evidence"
+        ],
+        "properties": {
+          "admission": {
+            "const": "ACCEPTED"
+          }
+        }
+      }
+    }
+  ]
+}

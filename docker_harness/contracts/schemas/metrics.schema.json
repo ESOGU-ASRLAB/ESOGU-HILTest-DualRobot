@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/metrics.schema.json",
+  "title": "metrics.json (IFARLAB, measured from the evidence)",
+  "description": "One record per measurement, taken from the test case window tc_start_s..tc_end_s (decision 19). A value that could not be measured is value null + status unavailable, never 0. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "test_case_id",
+    "measurements"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+    },
+    "test_case_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*_[0-9]{3}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "extractor_version": {
+      "type": "string"
+    },
+    "sim_clock_source": {
+      "enum": [
+        "gz:/world/ifarlab/stats",
+        "ros:/clock",
+        null
+      ]
+    },
+    "measurements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "metric",
+          "value",
+          "unit",
+          "source",
+          "test_case_id",
+          "clock",
+          "run_id",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "metric": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(_[a-z0-9]+)*$"
+          },
+          "value": {
+            "type": [
+              "number",
+              "string",
+              "boolean",
+              "null"
+            ]
+          },
+          "unit": {
+            "enum": [
+              "s",
+              "rad",
+              "m",
+              "ratio",
+              "count",
+              "bool",
+              "enum",
+              "code",
+              "sha256"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "topic, service or file"
+          },
+          "test_case_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9]*_[0-9]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null only for legacy runs without manifest"
+          },
+          "clock": {
+            "enum": [
+              "sim",
+              "wall"
+            ]
+          },
+          "run_id": {
+            "type": "string",
+            "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+          },
+          "status": {
+            "enum": [
+              "measured",
+              "unavailable"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "unavailable"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "measured"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": [
+                    "number",
+                    "string",
+                    "boolean"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

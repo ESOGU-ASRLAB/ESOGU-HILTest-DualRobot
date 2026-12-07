@@ -1,0 +1,210 @@
+#!/usr/bin/env python3
+"""stlc_submit -- the only command the restricted `stlc` account may run (INT-04).
+
+Installed as the ForceCommand / authorized_keys command="..." of user stlc. ASRLab sends
+
+    tar -cf - NAME.py NAME.manifest.json | ssh stlc@ifarlab submit NAME.py
+    ssh stlc@ifarlab mutant M-YYYY-NNNN.mutant_request.json < M-YYYY-NNNN.mutant_request.json
+
+mutant (2026-11-25): one mutant_request.json on stdin (at most 64 KB), the name bound to the
+mutant_id format of the contract (M-YYYY-NNNN, MUTANT_SEMA.md) by a strict regex. The body must
+be UTF-8 JSON, valid against mutant_request.schema.json (installed next to this file; missing
+schema = refused), with the same mutant_id as the name and diff.sha256 = sha256(diff.text). It is
+written to incoming/ as NAME and NAME.ready -- the same pattern as submissions; IFARLAB's
+dispatcher hands it to the mutant pipeline.
+
+NAME.py is <submission_id>__<test_case_id>[+N]__<short_name>.py (or a legacy
+exec-<uuid>.py, manifest optional). The two files are taken from the tar on stdin and
+written into $STLC_INBOX/incoming/ (default /var/lib/stlc/inbox/incoming) and nowhere
+else: no paths, no links, no directories, no other names, no overwriting, size-limited.
+A NAME.ready marker tells IFARLAB's dispatcher the submission is complete. Any other
+command (scp, sftp, shell, port forwarding is off in sshd) is refused.
+
+Standalone: Python 3 standard library only; it does not import IFARLAB code.
+"""
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import tarfile
+
+NAME_RE = re.compile(r"^S-\d{4}-\d{2}-\d{2}-\d{4}__[A-Z][A-Z0-9]*_\d{3}(?:\+\d+)?__[a-z0-9_]{1,40}\.py$")
+LEGACY_RE = re.compile(r"^exec-[0-9a-f]{32}\.py$")
+MUTANT_RE = re.compile(r"\AM-[0-9]{4}-[0-9]{4}\.mutant_request\.json\Z")
+MAX_BYTES = int(os.environ.get("STLC_SUBMIT_MAX_BYTES", 5 * 1024 * 1024))
+MUTANT_MAX_BYTES = 64 * 1024
+HERE = os.path.dirname(os.path.realpath(__file__))
+MUTANT_SCHEMA_PATHS = [os.environ.get("STLC_MUTANT_SCHEMA") or "",
+                       os.path.join(HERE, "mutant_request.schema.json"),
+                       os.path.join(HERE, "..", "contracts", "schemas", "mutant_request.schema.json")]
+INBOX = os.environ.get("STLC_INBOX", "/var/lib/stlc/inbox")
+
+
+def refuse(msg, code=1):
+    sys.stderr.write("stlc_submit: refused: %s\n" % msg)
+    sys.exit(code)
+
+
+def write_new(dirfd, name, data):
+    """Create name in dirfd exclusively (never follows or replaces anything)."""
+    fd = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o640, dir_fd=dirfd)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+
+
+_TYPES = {"object": dict, "array": list, "string": str, "null": type(None), "boolean": bool}
+
+
+def _is(v, t):
+    if t == "integer":
+        return isinstance(v, int) and not isinstance(v, bool)
+    if t == "number":
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    return isinstance(v, _TYPES[t])
+
+
+def schema_errors(sch, v, path="$"):
+    """The draft-07 subset mutant_request.schema.json uses (type, const, enum, pattern, minLength,
+    minimum, required, properties, additionalProperties, items, minItems, uniqueItems).
+    tests/test_admission.py checks it agrees with jsonschema."""
+    errs = []
+    t = sch.get("type")
+    if t is not None:
+        ts = t if isinstance(t, list) else [t]
+        if not any(_is(v, x) for x in ts):
+            return ["%s: not of type %s" % (path, "/".join(ts))]
+    if "const" in sch and v != sch["const"]:
+        errs.append("%s: must be %r" % (path, sch["const"]))
+    if "enum" in sch and v not in sch["enum"]:
+        errs.append("%s: not one of %r" % (path, sch["enum"]))
+    if isinstance(v, str):
+        if "minLength" in sch and len(v) < sch["minLength"]:
+            errs.append("%s: shorter than %d" % (path, sch["minLength"]))
+        if "pattern" in sch and not re.search(sch["pattern"], v):
+            errs.append("%s: does not match %s" % (path, sch["pattern"]))
+    if _is(v, "number") and "minimum" in sch and v < sch["minimum"]:
+        errs.append("%s: below %s" % (path, sch["minimum"]))
+    if isinstance(v, dict):
+        for k in sch.get("required", []):
+            if k not in v:
+                errs.append("%s: %r is required" % (path, k))
+        props = sch.get("properties", {})
+        for k, x in v.items():
+            if k in props:
+                errs += schema_errors(props[k], x, "%s.%s" % (path, k))
+            elif sch.get("additionalProperties") is False:
+                errs.append("%s: unexpected property %r" % (path, k))
+    if isinstance(v, list):
+        if "minItems" in sch and len(v) < sch["minItems"]:
+            errs.append("%s: fewer than %d items" % (path, sch["minItems"]))
+        if sch.get("uniqueItems") and len({json.dumps(x, sort_keys=True) for x in v}) != len(v):
+            errs.append("%s: items not unique" % path)
+        if "items" in sch:
+            for i, x in enumerate(v):
+                errs += schema_errors(sch["items"], x, "%s[%d]" % (path, i))
+    return errs
+
+
+def load_mutant_schema():
+    for p in MUTANT_SCHEMA_PATHS:
+        if p and os.path.isfile(p):
+            with open(p, encoding="utf-8") as f:
+                return json.load(f)
+    refuse("mutant_request.schema.json not installed next to stlc_submit: mutant requests refused")
+
+
+def mutant(name):
+    """mutant <M-YYYY-NNNN>.mutant_request.json: one JSON document on stdin."""
+    if not MUTANT_RE.match(name):
+        refuse("bad mutant request name %r (M-YYYY-NNNN.mutant_request.json)" % name[:200], 2)
+    data = sys.stdin.buffer.read(MUTANT_MAX_BYTES + 1)
+    if len(data) > MUTANT_MAX_BYTES:
+        refuse("mutant request larger than %d bytes" % MUTANT_MAX_BYTES)
+    try:
+        doc = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError) as e:
+        refuse("mutant request is not UTF-8 JSON: %s" % e)
+    errs = schema_errors(load_mutant_schema(), doc)
+    if errs:
+        refuse("mutant request does not match mutant_request.schema.json: %s" % "; ".join(errs)[:500])
+    if doc["mutant_id"] + ".mutant_request.json" != name:
+        refuse("mutant_id %s does not match the name %s" % (doc["mutant_id"], name))
+    if hashlib.sha256(doc["diff"]["text"].encode("utf-8")).hexdigest() != doc["diff"]["sha256"]:
+        refuse("diff.sha256 does not match diff.text")
+    incoming = os.path.join(INBOX, "incoming")
+    dirfd = os.open(incoming, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for n in (name, name + ".ready"):
+            try:
+                os.stat(n, dir_fd=dirfd, follow_symlinks=False)
+                refuse("%s already in the inbox; a request is never overwritten" % n)
+            except FileNotFoundError:
+                pass
+        write_new(dirfd, name, data)
+        write_new(dirfd, name + ".ready", b"")
+    finally:
+        os.close(dirfd)
+    sys.stdout.write("queued %s\n" % name)
+    return 0
+
+
+def main():
+    cmd = os.environ.get("SSH_ORIGINAL_COMMAND", " ".join(sys.argv[1:])).strip()
+    parts = cmd.split()
+    if len(parts) == 2 and parts[0] == "mutant":
+        return mutant(parts[1])
+    if len(parts) != 2 or parts[0] != "submit":
+        refuse("only 'submit <file.py>' and 'mutant <M-YYYY-NNNN>.mutant_request.json' are allowed (got %r)"
+               % cmd[:200], 2)
+    name = parts[1]
+    legacy = bool(LEGACY_RE.match(name))
+    if not (NAME_RE.match(name) or legacy):
+        refuse("bad file name %r" % name[:200], 2)
+    manifest = name[:-3] + ".manifest.json"
+
+    data = sys.stdin.buffer.read(MAX_BYTES + 1)
+    if len(data) > MAX_BYTES:
+        refuse("upload larger than %d bytes" % MAX_BYTES)
+    try:
+        tar = tarfile.open(fileobj=io.BytesIO(data), mode="r:")
+    except tarfile.TarError as e:
+        refuse("stdin is not a tar archive: %s" % e)
+    files = {}
+    for m in tar.getmembers():
+        if not m.isreg():
+            refuse("tar member %r is not a regular file" % m.name[:200])
+        if m.name not in (name, manifest):
+            refuse("unexpected tar member %r (only %s and %s)" % (m.name[:200], name, manifest))
+        if m.name in files:
+            refuse("duplicate tar member %r" % m.name)
+        files[m.name] = tar.extractfile(m).read()
+    if name not in files:
+        refuse("%s missing in the tar" % name)
+    if manifest not in files and not legacy:
+        refuse("%s missing in the tar" % manifest)
+
+    incoming = os.path.join(INBOX, "incoming")
+    dirfd = os.open(incoming, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        for n in (name, manifest, name + ".ready"):
+            try:
+                os.stat(n, dir_fd=dirfd, follow_symlinks=False)
+                refuse("%s already in the inbox; a submission is never overwritten" % n)
+            except FileNotFoundError:
+                pass
+        if manifest in files:
+            write_new(dirfd, manifest, files[manifest])
+        write_new(dirfd, name, files[name])
+        write_new(dirfd, name + ".ready", b"")
+    finally:
+        os.close(dirfd)
+    sys.stdout.write("queued %s\n" % name)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,37 @@
+{
+  "build": {
+    "image": null,
+    "image_digest": null
+  },
+  "commit": null,
+  "fixes": [],
+  "kind": "release",
+  "packages": [
+    {
+      "language": "Python, C++",
+      "name": "my_robot_cell_control",
+      "role": "sut",
+      "sha256": "3d7b91c2dd3273400f26d21a492fcdfdc3dde228cd5627247dfef745ce717755"
+    },
+    {
+      "language": "config",
+      "name": "sim_ifarlab_moveit_config",
+      "role": "sut",
+      "sha256": "b8d93ea950c47e13c218256688b8247c44d8b77b103891690fb54b0f9c88dc8f"
+    },
+    {
+      "language": "C++",
+      "name": "gz_ros2_control",
+      "role": "pinned_dependency",
+      "sha256": "7919eb1ab043dc4166d9f1e048e48368df4687124566b24d11d75a63ab3042e0"
+    }
+  ],
+  "previous_version": null,
+  "released_at": "2026-11-20T17:00:00+03:00",
+  "requirements_set_version": "QCR-2026-11-19",
+  "schema_version": "1.0",
+  "source_archive": "IFARLAB-QC-1.0.0.tar.gz",
+  "source_sha256": "031d8fe88d48da95e37b01b709fbaf44b5328810c7525907518f2ec7863bfd3d",
+  "sut_id": "IFARLAB-QC",
+  "version": "1.0.0"
+}

@@ -245,7 +245,7 @@ const state = {
 // Tab switching
 // ==============================================================================
 
-const TABS = ["home", "analytics", "anomaly", "freemove"];
+const TABS = ["home", "analytics", "anomaly", "freemove", "stlc", "trace"];
 
 function switchTab(tab) {
     if (!TABS.includes(tab)) tab = "home";
@@ -262,6 +262,9 @@ function switchTab(tab) {
 
     // Analytics dışına çıkılınca otomatik yenilemeyi her hâlükârda durdur.
     if (tab !== "analytics") stopAutoRefresh();
+    // STLC sekmesinden çıkılınca sorgulamayı durdur ve Gazebo penceresini kapat.
+    if (tab !== "stlc" && typeof leaveStlcTab === "function") leaveStlcTab();
+    if (tab !== "trace" && typeof leaveTraceTab === "function") leaveTraceTab();
 
     if (tab === "analytics") {
         // Surface any build/render failure instead of silently doing nothing.
@@ -294,6 +297,19 @@ function switchTab(tab) {
             if (typeof initFreeMove === "function") initFreeMove();
         } catch (err) {
             console.error("[freemove] switchTab failed:", err);
+        }
+    } else if (tab === "stlc") {
+        // Twin listesi yalnız bu sekme açıkken sorgulanır (stlc.js).
+        try {
+            if (typeof initStlcTab === "function") initStlcTab();
+        } catch (err) {
+            console.error("[stlc] switchTab failed:", err);
+        }
+    } else if (tab === "trace") {
+        try {
+            if (typeof initTraceTab === "function") initTraceTab();
+        } catch (err) {
+            console.error("[trace] switchTab failed:", err);
         }
     }
 }

@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily STLC golden run (TWN-03)
+
+[Timer]
+OnCalendar=*-*-* 08:30:00
+Persistent=false
+RandomizedDelaySec=0
+
+[Install]
+WantedBy=timers.target

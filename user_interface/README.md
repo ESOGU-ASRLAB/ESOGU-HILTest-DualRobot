@@ -4,8 +4,8 @@
 
 Bu proje, ESOGÜ IFARLAB hücresindeki robotik senaryoları (HIL — Hardware-in-the-Loop ve
 gerçek ortam) başlatmak, durdurmak, elle sürmek ve canlı olarak izlemek için geliştirilmiş
-web tabanlı bir arayüzdür. Tek bir Flask + SocketIO sunucusu (`app.py`) dört sekme sunar:
-**Home**, **Data Analytics**, **Anomaly** ve **Free Move**.
+web tabanlı bir arayüzdür. Tek bir Flask + SocketIO sunucusu (`app.py`) beş sekme sunar:
+**Home**, **Data Analytics**, **Anomaly**, **Free Move** ve **STLC Manager Digital Twin**.
 
 <img width="1181" height="450" alt="image" src="https://github.com/user-attachments/assets/0c569df9-11c5-4900-becf-462e4a8c86b8" />
 
@@ -108,6 +108,41 @@ hattına hiçbir şey yazılmaz.
 - Free Move ile senaryolar **aynı anda çalışamaz**: ikisi de HIL'i kendi biçiminde ayağa
   kaldırır, bu yüzden biri açıkken diğeri reddedilir.
 
+### 5. STLC Manager Digital Twin — twin havuzunu izleme ve yönetme
+
+STLC Manager'ın (ASRLAB) ürettiği testlerin koştuğu yalnız-simülasyon twin havuzu
+(`docker_harness/twins/`, `ifarlab_digital_twin.launch.py`). Twin N, `ROS_DOMAIN_ID` 10+N ve
+Gazebo bölümü `twinN` içinde çalışır. Arka uç `stlc_twins.py`'dedir.
+
+- **Havuz kontrolü.** *Start pool* / *Stop pool* düğmeleri `twins.sh start <adet>` /
+  `twins.sh stop` çalıştırır (varsayılan 16). Bilgisayar açılışında hiçbir twin başlamaz.
+- **Test runs (STLC'yi taklit).** *Run tests*, `~/stlc_runs/exec-*.py` dosyalarından seçilen
+  testleri (en yeniler ya da rastgele; varsayılan olarak yalnız `validate_generated.py`'den
+  geçenler) STLC Manager'ın yaptığı gibi `run_test.sh` ile gönderir: hazır twin sayısı kadarı
+  aynı anda koşar, kalanı bir twin boşaldıkça sırayla. Tabloda her testin twin'i, sonucu
+  (passed / tests failed / collection error / timed out / interrupted), reset sonucu ve süresi
+  görünür. *Stop runs* kuyruğu boşaltır ve koşan testlerin container'ına
+  `docker kill --signal=SIGINT` gönderir: harness sinyali teste iletir, ardından robotu home'a
+  döndürür. (`run_test.sh`'ın kendisine sinyal göndermek `tee`'yi öldürüp container'ı sahipsiz
+  bırakıyordu.) Havuz durdurulurken çalışan koşu da önce bu yolla durdurulur.
+- **Durum tablosu (1,5 sn'de bir):** twin'in durumu (`READY` / `STARTING` / `NO SIM` /
+  `STOPPING`, duraklatılmışsa `PAUSED`, elle açılmışsa `BY HAND`), açık kalma süresi ve RAM,
+  RTF ve simülasyon zamanı, UR10e ve Kawasaki hareket ediyor mu, o anda koşan STLC testi
+  (`stlc-twinN-<dosya>` container'ı) ve son testin sonucu (`~/stlc_runs/logs/` içindeki log'dan
+  exit code + reset sonucu).
+- **Veri kaynakları.** ROS 2 katılımcısı açılmaz: her twin'e bir gz-transport düğümü
+  (`NodeOptions.partition = "twinN"`) bağlanıp `/world/ifarlab/stats` ve
+  `/world/ifarlab/model/whole_cell_sim/joint_state`'i (saniyede 5 mesajla sınırlı) dinler;
+  ayrıca `systemctl --user`, `docker ps` ve log dosyaları okunur.
+- **Gazebo GUI görüntüleme.** Seçilen twin için sunucu bir `gz sim -g` açar, penceresini
+  GStreamer (`ximagesrc`) ile yakalar ve `/stream/twin_gui` üzerinden MJPEG olarak sekmeye
+  aktarır. **Aynı anda tek pencere:** başka twin seçilince önceki kapanır. Sekmeden çıkınca ya da
+  30 sn kimse izlemezse kendiliğinden kapanır (açıkken ~1,5 GB RAM, GPU'nun ~%25'i). Görüntü
+  yalnız izlemek içindir; Gazebo'da Pause/Reset yapılamaz, bu da koşan testleri korur.
+- **Gereksinim.** Pencere IFARLAB masaüstünde açılır: arayüz masaüstü oturumundan başlatılmalıdır
+  (`DISPLAY` yoksa masaüstü oturumunun `DISPLAY`/`XAUTHORITY`'si kendiliğinden bulunur).
+  GUI'nin hata çıktısı `~/.ros/twins/gui_viewer.log`'a yazılır.
+
 ---
 
 ## 🏷 Kullanım Etiketi ve Çalışma Kimliği (use case / run id)
@@ -134,19 +169,21 @@ user_interface/
 ├── app.py                  # Flask + SocketIO sunucusu: senaryo yönetimi, ES proxy,
 │                           # kamera akışları, joint/anomali toplayıcıları, use case yayını
 ├── free_move.py            # Free Move'un ROS 2 tarafı: iki kol için MoveIt sarmalayıcı
+├── stlc_twins.py           # STLC Digital Twin sekmesi: twin durumu, havuz kontrolü, GUI akışı
 ├── requirements.txt        # Python bağımlılıkları
 ├── README.md               # Bu dokümantasyon
 ├── log/                    # Çalışma zamanı log dosyaları (dashboard_log_*.txt)
 ├── figures/                # Laboratuvar logoları (ifarlab, asrlab, matisse)
 ├── static/
-│   ├── css/style.css
+│   ├── css/style.css       # (+ analytics.css, anomaly.css, freemove.css, stlc.css)
 │   └── js/
 │       ├── dashboard.js    # Home sekmesi: senaryo kontrolü, canlı grafikler, loglar
 │       ├── analytics.js    # Data Analytics: filtreler, paneller, düzen kalıcılığı
 │       ├── anomaly.js      # Anomaly: canlı seri, olay tablosu, etiketleme
-│       └── freemove.js     # Free Move: three.js sahnesi, gizmo, hayalet önizleme
+│       ├── freemove.js     # Free Move: three.js sahnesi, gizmo, hayalet önizleme
+│       └── stlc.js         # STLC Digital Twin: twin tablosu, havuz düğmeleri, GUI görüntüleme
 └── templates/
-    ├── index.html          # Dört sekmeli ana şablon
+    ├── index.html          # Beş sekmeli ana şablon
     └── freemove_macros.html
 ```
 
@@ -162,6 +199,11 @@ user_interface/
 `/range`, `/time_field`, `/field_summary`, `/query_preview`, `/overview`, `/timeseries`,
 `/histogram`, `/percentiles`, `/stats`, `/points`, `/scatter3d`, `/docs`
 **Şasi mesh'i (scatter3d altlığı):** `/api/mesh/chassis`
+**STLC Digital Twin:** `GET /api/stlc/twins`, `POST /api/stlc/pool` (`{"action": "start", "count": 16}` /
+`{"action": "stop"}`), `POST /api/stlc/view` (`{"twin": N}`; `{"twin": null}` kapatır),
+`POST /api/stlc/tests` (`{"action": "start", "count": 16, "order": "newest"|"random",
+"validated_only": true}` / `{"action": "stop"}`; ilerleme `GET /api/stlc/twins` içindeki `tests`
+alanında), `GET /stream/twin_gui`
 
 **SocketIO olayları:** `start_scenario`, `confirm_robot`, `send_command`, `stop_all`,
 `request_health`, `freemove_start`, `freemove_stop`, `freemove_check`, `freemove_plan`,
@@ -196,8 +238,18 @@ güncel kodla koşması için derleme yine de şarttır.
 
 ```bash
 cd ~/colcon_ws/src/user_interface
-python3 app.py
+python3 app.py           # bütün sekmeler (varsayılan; gerçek robot tarafı, domain 0)
+python3 app.py --stlc    # yalnız STLC ve İzlenebilirlik (ya da DASHBOARD_MODE=stlc); domain 0'a dokunmaz
 ```
+
+**Başlatma kipi (30 Kasım 2026).** `--stlc` kipinde ROS domain 0'a (gerçek robot) hiçbir şey açılmaz:
+- `/testbed/use_case` ve `/testbed/run_id` yayıncısı başlamaz;
+- `/joint_states`, `/sim/joint_states` ve anomali aboneleri başlamaz;
+- kameralar ve senaryolar başlamaz;
+- süreç `ROS_DOMAIN_ID=99` ve `ROS_LOCALHOST_ONLY=1` ile çalışır;
+- gerçek robot API'leri 404 döner ve Socket.IO bağlantısı reddedilir.
+
+STLC sekmesi twin'leri gz-transport bölümlerinden (`twinN`) ve dosyalardan okur; hiç ROS katılımcısı açmaz. Twin havuzu ya da STLC testleri çalışırken panel `--stlc` ile başlatılmalıdır.
 
 Varsayılan port **8080**'dir; `DASHBOARD_PORT` ortam değişkeniyle değiştirilebilir.
 Elasticsearch adresi `ES_URL` ile verilir (varsayılan `http://localhost:9200`).

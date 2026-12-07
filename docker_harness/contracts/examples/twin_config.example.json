@@ -1,0 +1,44 @@
+{
+  "created_at": "2026-11-23T12:00:00+03:00",
+  "files": [
+    {
+      "package": "mobile_manipulator_description",
+      "path": "mobile_manipulator_description/worlds/ifarlab.sdf",
+      "role": "world",
+      "sha256": "50e721e49c013f00c62cf59f2163542a9d8df02464efeb615d31051b0fddc326"
+    },
+    {
+      "package": "sim_ifarlab_moveit_config",
+      "path": "sim_ifarlab_moveit_config/config/whole_cell_sim.srdf",
+      "role": "srdf",
+      "sha256": "043a718774c572bd8a25adbeb1bfcd5c0256ae11cecf9f9c3f925d0e52beaf89"
+    },
+    {
+      "path": "docker_harness/robot_capabilities.json",
+      "role": "contract",
+      "sha256": "2e7d2c03a9507ae265ecf5b5356885a53393a2029d241394997265a1a25aefc6"
+    }
+  ],
+  "harness_image": {
+    "digest": "sha256:5f7f17fdf27159f5a1b9652b563db038a7f05ab42a0195e774b157d3578f0bbf",
+    "tag": "ros2-exec-harness:0.3.2"
+  },
+  "notes": [
+    "real cell uses real_ifarlab_moveit_config: OMPL request adapters differ (Fix* adapters only on the real side)"
+  ],
+  "pinned_dependencies": [
+    {
+      "name": "gz_ros2_control",
+      "sha256": "2ed534af191bc3baaf1e09263808bf1bdd68db6241bd8f81e2bb014653dcbb36",
+      "version": null
+    }
+  ],
+  "schema_version": "1.0",
+  "sut": {
+    "source_sha256": "031d8fe88d48da95e37b01b709fbaf44b5328810c7525907518f2ec7863bfd3d",
+    "sut_id": "IFARLAB-QC",
+    "version": "1.0.0"
+  },
+  "twin_config_sha256": "746e4a02367b164fae5b04d0d92544712a88c562f6cd08ed9bfd38f6df39e9ed",
+  "twin_config_version": "TWIN-1.0.0"
+}

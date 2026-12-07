@@ -1,0 +1,34 @@
+{
+  "evidence": [
+    "runs/R-20261121-0052/robot.mcap",
+    "runs/R-20261121-0052/metrics.json"
+  ],
+  "evidence_complete": true,
+  "evidence_problems": [],
+  "exit_code": 0,
+  "finished_at": "2026-11-21T10:05:00+03:00",
+  "harness_image_digest": "sha256:5f7f17fdf27159f5a1b9652b563db038a7f05ab42a0195e774b157d3578f0bbf",
+  "junit": {
+    "test_motion_004_pose3_left": "passed"
+  },
+  "reset_status": "homed",
+  "run_id": "R-20261121-0052",
+  "schema_version": "1.0",
+  "seeds": {
+    "gazebo": 7,
+    "ompl": 42
+  },
+  "sut": {
+    "source_sha256": "031d8fe88d48da95e37b01b709fbaf44b5328810c7525907518f2ec7863bfd3d",
+    "sut_id": "IFARLAB-QC",
+    "version": "1.0.0"
+  },
+  "test_case_id": "MOTION_004",
+  "timed_out": false,
+  "twin_config": {
+    "sha256": "746e4a02367b164fae5b04d0d92544712a88c562f6cd08ed9bfd38f6df39e9ed",
+    "version": "TWIN-1.0.0"
+  },
+  "twin_crashed": false,
+  "verification_level": "twin"
+}

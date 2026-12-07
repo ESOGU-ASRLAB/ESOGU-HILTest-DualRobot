@@ -1,0 +1,32 @@
+/* ==========================================================================
+   Traceability tab. Reuses .analytics-header / .an-card / .an-table and the
+   .stlc-* badges and stats of stlc.css; defines no new colours.
+   ========================================================================== */
+
+#view-trace {
+    padding: 72px 28px 40px;
+    max-width: 1700px;
+    margin: 0 auto;
+}
+#view-trace .an-card { margin-bottom: 18px; }
+.trace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+@media (max-width: 1300px) { .trace-grid { grid-template-columns: 1fr; } }
+.trace-text {
+    display: inline-block;
+    max-width: 320px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: bottom;
+}
+.trace-reason { white-space: normal !important; font-size: 0.8rem; color: var(--text-secondary); min-width: 260px; }
+.trace-kv { font-size: 0.84rem; color: var(--text-secondary); margin: 6px 0; line-height: 1.6; }
+.trace-tc { border-top: 1px solid var(--border-subtle); padding-top: 10px; margin-top: 10px; }
+.trace-tc h4 { margin: 4px 0; font-size: 0.95rem; }
+#trace-run a, #view-trace td a { color: var(--accent-blue); text-decoration: none; }
+#trace-run a:hover, #view-trace td a:hover { text-decoration: underline; }

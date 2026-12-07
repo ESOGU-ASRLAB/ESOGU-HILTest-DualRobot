@@ -1,0 +1,7 @@
+[Unit]
+Description=STLC daily golden run (TWN-03) on the running twins; never starts the pool
+
+[Service]
+Type=oneshot
+ExecStart=%h/colcon_ws/src/docker_harness/twins/golden_daily.sh
+TimeoutStartSec=2700

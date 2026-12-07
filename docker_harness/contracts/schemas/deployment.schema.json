@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/deployment.schema.json",
+  "title": "deployment.json (IFARLAB; real cell phase, not used yet)",
+  "description": "One installation (or rollback) of a SUT version in the real cell. Append-only chain. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "deployment_id",
+    "cell",
+    "sut",
+    "promotion_id",
+    "date",
+    "action",
+    "status"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "deployment_id": {
+      "type": "string",
+      "pattern": "^DEP-[0-9]{4}-[0-9]{4}$"
+    },
+    "cell": {
+      "type": "string"
+    },
+    "sut": {
+      "type": "object",
+      "required": [
+        "sut_id",
+        "version",
+        "source_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sut_id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "promotion_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^PRM-[0-9]{4}-[0-9]{4}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "date": {
+      "type": "string",
+      "minLength": 10,
+      "description": "ISO-8601 with offset"
+    },
+    "action": {
+      "enum": [
+        "install",
+        "rollback"
+      ]
+    },
+    "previous_deployment_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^DEP-[0-9]{4}-[0-9]{4}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "installed",
+        "verified",
+        "rolled_back",
+        "failed"
+      ]
+    },
+    "twin_fidelity_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

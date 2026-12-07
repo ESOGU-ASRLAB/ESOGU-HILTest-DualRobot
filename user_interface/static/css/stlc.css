@@ -1,0 +1,195 @@
+/* ==========================================================================
+   STLC Manager Digital Twin tab
+   Uses the variables from style.css and the .analytics-header / .an-card /
+   .an-table classes of the other tabs; defines no new colours.
+   ========================================================================== */
+
+#view-stlc {
+    /* top padding keeps the title clear of the floating hamburger / help buttons */
+    padding: 72px 28px 40px;
+    max-width: 1700px;
+    margin: 0 auto;
+}
+
+/* ---------- Pool controls ---------- */
+.stlc-pool {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.stlc-pool label { font-size: 0.82rem; color: var(--text-secondary); font-weight: 600; }
+.stlc-pool input[type="number"] {
+    width: 64px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+.stlc-btn {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+.stlc-btn:hover:not(:disabled) { background: var(--bg-card-hover); }
+.stlc-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.stlc-btn.primary { background: var(--gradient-primary); color: #fff; border-color: transparent; }
+.stlc-btn.danger { background: var(--gradient-danger); color: #fff; border-color: transparent; }
+.stlc-pool-msg {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    max-width: 420px;
+    white-space: pre-wrap;
+}
+.stlc-pool-msg.error { color: var(--accent-red); }
+
+/* ---------- Summary cards ---------- */
+.stlc-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+.stlc-stat {
+    background: var(--gradient-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 12px 16px;
+}
+.stlc-stat-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.stlc-stat-value { font-size: 1.6rem; font-weight: 800; color: var(--text-primary); margin-top: 2px; }
+.stlc-stat-value small { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); }
+
+.stlc-warn {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--accent-yellow);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+}
+
+/* ---------- Layout: table + viewer ---------- */
+.stlc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+@media (max-width: 1300px) { .stlc-grid { grid-template-columns: 1fr; } }
+
+.stlc-table td, .stlc-table th { white-space: nowrap; }
+.stlc-table tr.selected td { background: var(--bg-card-hover); }
+.stlc-table .stlc-file {
+    max-width: 210px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    vertical-align: bottom;
+}
+
+.stlc-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    border: 1px solid currentColor;
+}
+.stlc-badge.ready { color: var(--accent-green); }
+.stlc-badge.starting { color: var(--accent-yellow); }
+.stlc-badge.no_sim, .stlc-badge.failed { color: var(--accent-red); }
+.stlc-badge.stopping { color: var(--text-muted); }
+.stlc-badge.busy { color: var(--accent-blue); }
+
+.stlc-dot { font-size: 0.9rem; }
+.stlc-dot.on { color: var(--accent-green); }
+.stlc-dot.off { color: var(--text-muted); }
+.stlc-muted { color: var(--text-muted); }
+.stlc-bad { color: var(--accent-red); font-weight: 700; }
+.stlc-good { color: var(--accent-green); font-weight: 700; }
+
+/* ---------- Gazebo GUI viewer ---------- */
+.stlc-viewer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.stlc-viewer-bar select {
+    padding: 6px 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+.stlc-viewer-status { font-size: 0.8rem; color: var(--text-muted); }
+.stlc-viewer-status.error { color: var(--accent-red); }
+.stlc-viewer-frame {
+    position: relative;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.stlc-viewer-frame img { width: 100%; height: auto; display: block; }
+.stlc-viewer-placeholder {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    text-align: center;
+    padding: 24px;
+}
+
+/* ---------- Test runs ---------- */
+.stlc-select {
+    padding: 6px 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    background: var(--bg-input);
+    color: var(--text-primary);
+    font-size: 0.85rem;
+}
+.stlc-check { display: inline-flex; align-items: center; gap: 6px; font-weight: 500 !important; }
+.stlc-test-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+}
+.stlc-progress-bar {
+    flex: 0 0 260px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    overflow: hidden;
+}
+.stlc-progress-fill { height: 100%; width: 0; background: var(--gradient-primary); transition: width 0.4s; }
+.stlc-test-wrap { margin-top: 12px; max-height: 320px; }
+
+.stlc-actions { display: inline-flex; gap: 4px; margin-top: 4px; }
+.stlc-actions .stlc-btn { padding: 3px 8px; font-size: 0.75rem; }

@@ -1,0 +1,218 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://ifarlab/stlc/contracts/mutant_result.schema.json",
+  "title": "mutant_result.json (IFARLAB -> ASRLab) -- CANONICAL for the joint test, v1.0",
+  "description": "Canonical for the joint test, schema v1.0 (IFARLAB, 2026-11-25). Outcome of one mutant (decision 25): killed = at least one test case FAIL with fail_cause sut; survived = every test case PASS; inconclusive = otherwise (an INCONCLUSIVE run or a FAIL not caused by the SUT, and no sut FAIL). The mutation score is ASRLab's. Travels like a result package: <mutant_id>__MUTANT.result.tar over SSH. Meaning and example of every field: MUTANT_SEMA.md. schema_version 1.0.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "mutant_id",
+    "sut",
+    "base_version",
+    "outcome",
+    "run_ids",
+    "runs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0",
+      "description": "version of this schema; 1.0",
+      "examples": [
+        "1.0"
+      ]
+    },
+    "mutant_id": {
+      "type": "string",
+      "pattern": "^M-[0-9]{4}-[0-9]{4}$",
+      "description": "the mutant_id of the request",
+      "examples": [
+        "M-2026-0007"
+      ]
+    },
+    "sut": {
+      "type": "object",
+      "required": [
+        "sut_id",
+        "version",
+        "source_sha256"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sut_id": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9]*(-[A-Z0-9]+)*$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
+        },
+        "source_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "description": "the mutant SUT version IFARLAB registered (version <base>-mut.NNNN, kind mutant)",
+      "examples": [
+        {
+          "sut_id": "IFARLAB-QC",
+          "version": "1.1.0-mut.0007",
+          "source_sha256": "9a1e…(64 hex)"
+        }
+      ]
+    },
+    "base_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$",
+      "description": "the base version of the request",
+      "examples": [
+        "1.1.0"
+      ]
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "sha256 of the exact bytes of the mutant_request.json IFARLAB received",
+      "examples": [
+        "3f0c9b2e7d4a1c5b8e6f0a2d4c6b8e0f1a3c5e7b9d1f3a5c7e9b1d3f5a7c9e1b"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "killed",
+        "survived",
+        "inconclusive"
+      ],
+      "description": "killed | survived | inconclusive (rule above)",
+      "examples": [
+        "killed"
+      ]
+    },
+    "killed_by": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+      },
+      "description": "run_ids with a FAIL of fail_cause sut (empty unless killed)",
+      "examples": [
+        [
+          "R-20261126-0041"
+        ]
+      ]
+    },
+    "run_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+      },
+      "description": "every run made for this mutant",
+      "examples": [
+        [
+          "R-20261126-0041",
+          "R-20261126-0042"
+        ]
+      ]
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "run_id",
+          "test_case_id",
+          "verdict",
+          "fail_cause"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "pattern": "^R-[0-9]{8}-[0-9]{4}$"
+          },
+          "test_case_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*_[0-9]{3}$"
+          },
+          "verdict": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "INCONCLUSIVE",
+              null
+            ]
+          },
+          "fail_cause": {
+            "enum": [
+              "sut",
+              "test_artifact",
+              "infrastructure",
+              null
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "one entry per run: its test case verdict (the run's own result package carries verdict.json with mutant_id)",
+      "examples": [
+        [
+          {
+            "run_id": "R-20261126-0041",
+            "test_case_id": "REF_001",
+            "verdict": "FAIL",
+            "fail_cause": "sut",
+            "reason": "QCR-001: trajectory_duration_s 20.51 > 20 s"
+          }
+        ]
+      ]
+    },
+    "not_run": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "test_case_id",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "test_case_id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9]*_[0-9]{3}$"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "requested test cases that were not run, with the reason",
+      "examples": [
+        [
+          {
+            "test_case_id": "MOTION_009",
+            "reason": "no admitted run of MOTION_009 to re-use"
+          }
+        ]
+      ]
+    },
+    "decided_at": {
+      "type": "string",
+      "minLength": 10,
+      "description": "when IFARLAB wrote the result",
+      "examples": [
+        "2026-11-26T10:30:00+03:00"
+      ]
+    },
+    "engine_version": {
+      "type": "string",
+      "description": "verdict engine version of the runs",
+      "examples": [
+        "2.6.0"
+      ]
+    }
+  }
+}

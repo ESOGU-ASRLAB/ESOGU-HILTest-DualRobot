@@ -1,0 +1,188 @@
+{
+  "admission": "ACCEPTED",
+  "assertion": "FAIL",
+  "checks": [
+    {
+      "actual": 18.0,
+      "clock": "sim",
+      "metric": "trajectory_duration_s",
+      "operator": "<=",
+      "passed": true,
+      "requirement_id": "QCR-001",
+      "threshold": 20,
+      "unit": "s"
+    },
+    {
+      "actual": 0.001,
+      "metric": "final_joint_error_rad",
+      "operator": "<=",
+      "passed": true,
+      "source": "oracle",
+      "threshold": 0.01,
+      "unit": "rad"
+    },
+    {
+      "actual": 1,
+      "fail_cause": "sut",
+      "metric": "collision_count",
+      "operator": "==",
+      "passed": false,
+      "source": "general",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "actual": 0,
+      "metric": "position_limit_violation_count",
+      "operator": "==",
+      "passed": true,
+      "source": "general",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "actual": 0.41,
+      "metric": "max_velocity_ratio",
+      "operator": "<=",
+      "passed": true,
+      "source": "general",
+      "threshold": 1.0,
+      "unit": "ratio"
+    },
+    {
+      "actual": 0.35,
+      "metric": "max_acceleration_ratio",
+      "operator": "<=",
+      "passed": true,
+      "source": "general",
+      "threshold": 1.0,
+      "unit": "ratio"
+    },
+    {
+      "actual": true,
+      "metric": "scene_clean",
+      "operator": "==",
+      "passed": true,
+      "source": "general",
+      "threshold": true,
+      "unit": "bool"
+    },
+    {
+      "actual": false,
+      "fail_cause": "infrastructure",
+      "metric": "reset_ok",
+      "operator": "==",
+      "passed": false,
+      "source": "general",
+      "threshold": true,
+      "unit": "bool"
+    }
+  ],
+  "code_quality": "pass",
+  "contract_sha256": "580d1637d385c8602fd3ff1f4f12e913030b156eb0f0c146cdaf311db98001d9",
+  "contradiction": false,
+  "engine_version": "2.6.0",
+  "evidence": [
+    "runs/R-20261121-0057/robot.mcap",
+    "runs/R-20261121-0057/metrics.json"
+  ],
+  "expected_outcome": "reach",
+  "fail_cause": "sut",
+  "finished_at": "2026-11-21T10:05:00+03:00",
+  "function": "test_motion_004_pose3_left",
+  "harness_image_digest": "sha256:5f7f17fdf27159f5a1b9652b563db038a7f05ab42a0195e774b157d3578f0bbf",
+  "inputs": {
+    "manifest_sha256": "542520abd65a99c0d87d8f7ceacfe7562a9c2aeada7b2c3ba654a4ec7e6a063b",
+    "metrics_sha256": "35d69c6d182eeb4c5d07ae8737782c3052f4eb09c319aceca0f6d778e1ccecbb",
+    "requirements_sha256": "6d370193fe25945db0ed45aa836fb9e4e463199ac8440bc27ed3f8f716fdda0b",
+    "run_meta_sha256": "7c04be6f1165bb4acab06ae72fe09d0ab337962347b48e515de5c975d4b4cf1a"
+  },
+  "junit_outcome": "failed",
+  "linked_requirements": [
+    "QCR-001",
+    "QCR-002"
+  ],
+  "manifest": true,
+  "mutant_id": null,
+  "reason": "general: collision_count 1 != 0; reset_status stack_down (reset problem -> FAIL); assertion: junit failed",
+  "requirement_versions": {
+    "QCR-001": "1.0",
+    "QCR-002": "1.0"
+  },
+  "requirements": [
+    {
+      "priority": "mandatory",
+      "reason": "MOTION_004 FAIL (R-20261121-0057): general: collision_count 1 != 0; reset_status stack_down (reset problem -> FAIL); assertion: junit failed",
+      "requirement_id": "QCR-001",
+      "status": "FAIL",
+      "sut_version": "1.0.0",
+      "test_cases": [
+        {
+          "fail_cause": "sut",
+          "outcome": "FAIL",
+          "outcome_fail_cause": "sut",
+          "run_id": "R-20261121-0057",
+          "stale": false,
+          "stale_reasons": [],
+          "submission_id": "S-2026-11-21-0003",
+          "test_case_id": "MOTION_004",
+          "test_case_version": "1.0",
+          "verdict": "FAIL"
+        }
+      ],
+      "type": "non_functional",
+      "verification_level": "twin",
+      "version": "1.0"
+    },
+    {
+      "priority": "mandatory",
+      "reason": "MOTION_004 FAIL (R-20261121-0057): general: collision_count 1 != 0; reset_status stack_down (reset problem -> FAIL); assertion: junit failed",
+      "requirement_id": "QCR-002",
+      "status": "FAIL",
+      "sut_version": "1.0.0",
+      "test_cases": [
+        {
+          "fail_cause": "sut",
+          "outcome": "FAIL",
+          "outcome_fail_cause": "sut",
+          "run_id": "R-20261121-0057",
+          "stale": false,
+          "stale_reasons": [],
+          "submission_id": "S-2026-11-21-0003",
+          "test_case_id": "MOTION_004",
+          "test_case_version": "1.0",
+          "verdict": "FAIL"
+        }
+      ],
+      "type": "functional",
+      "verification_level": "twin",
+      "version": "1.0"
+    }
+  ],
+  "requirements_set_version": "QCR-2026-11-19",
+  "reset_status": "stack_down",
+  "robot_evaluation": "FAIL",
+  "rule_set_version": "1.0",
+  "run_id": "R-20261121-0057",
+  "scenario_id": null,
+  "schema_version": "1.0",
+  "seeds": {
+    "gazebo": 7,
+    "ompl": 42
+  },
+  "submission_id": "S-2026-11-21-0003",
+  "sut": {
+    "source_sha256": "031d8fe88d48da95e37b01b709fbaf44b5328810c7525907518f2ec7863bfd3d",
+    "sut_id": "IFARLAB-QC",
+    "version": "1.0.0"
+  },
+  "sut_version": "1.0.0",
+  "test_case_id": "MOTION_004",
+  "test_case_version": "1.0",
+  "twin_config_sha256": "746e4a02367b164fae5b04d0d92544712a88c562f6cd08ed9bfd38f6df39e9ed",
+  "twin_config_version": "TWIN-1.0.0",
+  "validity": "VALID",
+  "validity_reasons": [],
+  "verdict": "FAIL",
+  "verification_level": "twin"
+}
